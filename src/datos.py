@@ -1,28 +1,5 @@
-"""
-datos.py - Rol 1 (Datos y edición) - Equipo 4
-Analizador Multimodal de E-Commerce y Demanda Estacional
-
-Este script prepara TODOS los datos que usan los demás roles:
-
-  1) Catálogo visual (Fashion Product Images Small)
-     - Elige las clases de prendas acordadas.
-     - Toma una muestra por clase con semilla fija (reproducible).
-     - Divide en train / val / test de forma ESTRATIFICADA (misma proporción
-       de clases en cada split) y SIN productos repetidos entre splits.
-     -> data/catalogo.csv  +  data/clases.json
-
-  2) Series de ventas semanales (Olist)
-     - Une pedidos + ítems + productos.
-     - Usa solo pedidos ENTREGADOS (delivered).
-     - Cuenta unidades vendidas por categoría y semana de compra.
-     - Rellena con 0 las semanas sin ventas y quita semanas de borde incompletas.
-     - Divide en train / val / test por ORDEN DE FECHAS (cronológico).
-     -> data/ventas_semanales.csv  +  data/mapa_categorias.json
-
-Uso (desde la carpeta "Proyecto Final"):
-    python src/datos.py
-
-Solo necesita pandas y numpy.
+"""1) Catálogo visual (Fashion Product Images Small)
+   2) Series de ventas semanales (Olist)
 """
 
 import json
@@ -31,21 +8,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# ---------------------------------------------------------------------------
-# 0. CONFIGURACIÓN  (todo lo que el equipo puede cambiar está aquí arriba)
-# ---------------------------------------------------------------------------
+# 0. CONFIGURACIÓN
 
 SEMILLA = 42                      # misma semilla = mismos resultados siempre
 N_POR_CLASE = 500                 # imágenes por clase (~4 000 en total, ~80 MB)
 PROP_SPLITS = (0.70, 0.15, 0.15)  # train, val, test (visión y Olist)
 
-RAIZ = Path(__file__).resolve().parents[1]           # carpeta "Proyecto Final"
+RAIZ = Path(__file__).resolve().parents[1]    
 DIR_FASHION = RAIZ / "data" / "fashion"
 DIR_OLIST = RAIZ / "data" / "olist"
 DIR_SALIDA = RAIZ / "data"
 
-# Clases del catálogo: nombre de la clase -> valores de "articleType" en styles.csv.
-# El ORDEN de esta lista define la etiqueta numérica (0, 1, 2, ...).
 CLASES = {
     "camisetas": ["Tshirts"],
     "camisas":   ["Shirts"],
@@ -80,14 +53,10 @@ MAPEO_CLASE_SERIE = {
 }
 
 # Una serie se considera "válida" para pronosticar si cumple ambas reglas.
-MIN_MEDIA_SEMANAL = 5.0          # al menos 5 unidades por semana en promedio
-MIN_SEMANAS_CON_VENTA = 0.80     # al menos 80 % de las semanas con ventas > 0
+MIN_MEDIA_SEMANAL = 5.0         
+MIN_SEMANAS_CON_VENTA = 0.80  
 
-
-# ---------------------------------------------------------------------------
 # 1. CATÁLOGO VISUAL
-# ---------------------------------------------------------------------------
-
 def cargar_estilos():
     """Lee styles.csv. Algunas filas traen comas de más y se saltan."""
     estilos = pd.read_csv(DIR_FASHION / "styles.csv", on_bad_lines="skip")
@@ -113,14 +82,9 @@ def asignar_clase(estilos):
 
 
 def split_por_grupos(df, rng):
-    """
-    Divide UNA clase en train/val/test.
-    Los productos con el mismo nombre (productDisplayName) son casi la misma
-    prenda (por ejemplo, otro color), así que van juntos al mismo split.
-    Así ningún producto 'repetido' queda a la vez en train y en test.
-    """
+    """Ningún producto 'repetido' queda a la vez en train y en test."""
     grupos = df["productDisplayName"].fillna(df["id"].astype(str))
-    nombres = np.array(grupos.unique(), dtype=object)  # arreglo de numpy para barajar sin avisos
+    nombres = grupos.unique()
     rng.shuffle(nombres)
 
     total = len(df)
@@ -185,11 +149,7 @@ def construir_catalogo():
     print(tabla.to_string())
     return catalogo
 
-
-# ---------------------------------------------------------------------------
 # 2. SERIES SEMANALES DE OLIST
-# ---------------------------------------------------------------------------
-
 def ventas_por_categoria_y_semana():
     """Une las 3 tablas y cuenta unidades por categoría de Olist y semana."""
     pedidos = pd.read_csv(
@@ -211,12 +171,7 @@ def ventas_por_categoria_y_semana():
 
 
 def semanas_validas(df):
-    """
-    Quita semanas de borde incompletas.
-    Al inicio (2016) hay semanas casi vacías con huecos, y al final la última
-    semana está cortada. Nos quedamos con el tramo continuo más largo de
-    semanas cuyo total de ventas es al menos el 20 % de la mediana.
-    """
+    """Quita semanas de borde incompletas."""
     total = df.groupby("semana").size()
     todas = pd.date_range(total.index.min(), total.index.max(), freq="W-MON")
     total = total.reindex(todas, fill_value=0)
