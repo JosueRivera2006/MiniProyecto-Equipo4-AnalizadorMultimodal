@@ -1,0 +1,105 @@
+{
+  "regla_serie_valida": {
+    "min_media_semanal": 5.0,
+    "min_proporcion_semanas_con_venta": 0.8
+  },
+  "cortes": {
+    "train": [
+      "2017-01-16",
+      "2018-02-26"
+    ],
+    "val": [
+      "2018-03-05",
+      "2018-05-21"
+    ],
+    "test": [
+      "2018-05-28",
+      "2018-08-20"
+    ]
+  },
+  "series": {
+    "ropa": {
+      "categorias_olist": [
+        "fashion_roupa_masculina",
+        "fashion_roupa_feminina"
+      ],
+      "media_semanal": 2.0,
+      "proporcion_semanas_con_venta": 0.762,
+      "serie_valida": false
+    },
+    "calzado": {
+      "categorias_olist": [
+        "fashion_calcados"
+      ],
+      "media_semanal": 3.05,
+      "proporcion_semanas_con_venta": 0.905,
+      "serie_valida": false
+    },
+    "relojes": {
+      "categorias_olist": [
+        "relogios_presentes"
+      ],
+      "media_semanal": 69.6,
+      "proporcion_semanas_con_venta": 1.0,
+      "serie_valida": true
+    },
+    "bolsos_accesorios": {
+      "categorias_olist": [
+        "fashion_bolsas_e_acessorios"
+      ],
+      "media_semanal": 23.36,
+      "proporcion_semanas_con_venta": 1.0,
+      "serie_valida": true
+    },
+    "maletas_mochilas": {
+      "categorias_olist": [
+        "malas_acessorios"
+      ],
+      "media_semanal": 12.81,
+      "proporcion_semanas_con_venta": 0.988,
+      "serie_valida": true
+    },
+    "perfumeria": {
+      "categorias_olist": [
+        "perfumaria"
+      ],
+      "media_semanal": 39.4,
+      "proporcion_semanas_con_venta": 1.0,
+      "serie_valida": true
+    }
+  },
+  "clase_a_serie": {
+    "camisetas": {
+      "serie": "ropa",
+      "serie_valida": false
+    },
+    "camisas": {
+      "serie": "ropa",
+      "serie_valida": false
+    },
+    "calzado": {
+      "serie": "calzado",
+      "serie_valida": false
+    },
+    "relojes": {
+      "serie": "relojes",
+      "serie_valida": true
+    },
+    "bolsos": {
+      "serie": "bolsos_accesorios",
+      "serie_valida": true
+    },
+    "gafas_sol": {
+      "serie": "bolsos_accesorios",
+      "serie_valida": true
+    },
+    "mochilas": {
+      "serie": "maletas_mochilas",
+      "serie_valida": true
+    },
+    "perfumes": {
+      "serie": "perfumeria",
+      "serie_valida": true
+    }
+  }
+}

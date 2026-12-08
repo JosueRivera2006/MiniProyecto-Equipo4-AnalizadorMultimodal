@@ -1,0 +1,57 @@
+{
+  "semilla": 42,
+  "n_por_clase": 500,
+  "proporciones_split": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "clases": [
+    "camisetas",
+    "camisas",
+    "calzado",
+    "relojes",
+    "bolsos",
+    "gafas_sol",
+    "mochilas",
+    "perfumes"
+  ],
+  "clase_a_etiqueta": {
+    "camisetas": 0,
+    "camisas": 1,
+    "calzado": 2,
+    "relojes": 3,
+    "bolsos": 4,
+    "gafas_sol": 5,
+    "mochilas": 6,
+    "perfumes": 7
+  },
+  "articleTypes_por_clase": {
+    "camisetas": [
+      "Tshirts"
+    ],
+    "camisas": [
+      "Shirts"
+    ],
+    "calzado": [
+      "Casual Shoes",
+      "Sports Shoes",
+      "Heels"
+    ],
+    "relojes": [
+      "Watches"
+    ],
+    "bolsos": [
+      "Handbags"
+    ],
+    "gafas_sol": [
+      "Sunglasses"
+    ],
+    "mochilas": [
+      "Backpacks"
+    ],
+    "perfumes": [
+      "Perfume and Body Mist"
+    ]
+  }
+}
