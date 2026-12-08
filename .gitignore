@@ -1,0 +1,8 @@
+# Datos originales (cada quien los descarga de Kaggle)
+data/fashion/
+data/olist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
