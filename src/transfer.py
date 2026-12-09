@@ -1,14 +1,19 @@
+import copy
+
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
 from torchvision import transforms
 from torchvision.models import ConvNeXt_Tiny_Weights, convnext_tiny
+from torchvision.models.convnext import CNBlock
 
 from vision import N_CLASES, CatalogoDataset
 
 TAM_IMAGEN = 128
 MEDIA = (0.485, 0.456, 0.406)   # estadísticas de ImageNet, con las que se preentrenó ConvNeXt
 DESV = (0.229, 0.224, 0.225)
+R_LORA = 8          # rango de los adaptadores
+ALPHA_LORA = 16     # la corrección se multiplica por alpha / r
 
 
 # datos
@@ -52,7 +57,33 @@ def contar_parametros(modelo):
     return entrenables, total
 
 
-# prueba de formas
+# LoRA
+class LoRALinear(nn.Module):
+    """Linear congelada W más una corrección de rango bajo: W x + (alpha / r) * B(A(x))."""
+
+    def __init__(self, base, r=R_LORA, alpha=ALPHA_LORA):
+        super().__init__()
+        self.base = base
+        self.escala = alpha / r
+        self.A = nn.Linear(base.in_features, r, bias=False)
+        self.B = nn.Linear(r, base.out_features, bias=False)
+        nn.init.zeros_(self.B.weight)   # al inicio la corrección es 0: el modelo no cambia
+
+    def forward(self, x):
+        return self.base(x) + self.escala * self.B(self.A(x))
+
+
+def insertar_lora(modelo, r=R_LORA, alpha=ALPHA_LORA):
+    """Envuelve con LoRA las dos Linear del MLP de cada bloque de ConvNeXt."""
+    bloques = [m for m in modelo.modules() if isinstance(m, CNBlock)]
+    for bloque in bloques:
+        for i, capa in enumerate(list(bloque.block)):
+            if isinstance(capa, nn.Linear):
+                bloque.block[i] = LoRALinear(capa, r, alpha)
+    return modelo
+
+
+# pruebas
 def prueba_formas(tam_lote=4):
     """Comprueba la carga de pesos, las formas de entrada y salida y los parámetros entrenables."""
     modelo = construir_modelo().eval()
@@ -81,6 +112,37 @@ def prueba_formas(tam_lote=4):
     print("  Prueba de formas OK")
 
 
+def prueba_lora(tam_lote=4):
+    """Comprueba que LoRA no altera la salida al inicio y que solo se entrenan cabeza y adaptadores."""
+    base = construir_modelo().eval()
+    lora = insertar_lora(copy.deepcopy(base)).eval()
+
+    n_bloques = sum(isinstance(m, CNBlock) for m in lora.modules())
+    n_adaptadas = sum(isinstance(m, LoRALinear) for m in lora.modules())
+    assert n_adaptadas == 2 * n_bloques, f"capas adaptadas: {n_adaptadas}"
+    print(f"  LoRA (r={R_LORA}): {n_adaptadas} capas adaptadas en {n_bloques} bloques")
+
+    x = torch.randn(tam_lote, 3, TAM_IMAGEN, TAM_IMAGEN)
+    with torch.no_grad():
+        assert torch.allclose(base(x), lora(x), atol=1e-5), "LoRA cambia la salida inicial"
+    print("  Salida inicial igual a la del modelo con cabeza")
+
+    entrenables = [n for n, p in lora.named_parameters() if p.requires_grad]
+    assert all(n.startswith("classifier.2") or n.endswith(("A.weight", "B.weight"))
+               for n in entrenables), "hay pesos del backbone sin congelar"
+
+    lora(x).sum().backward()
+    assert all(p.grad.abs().sum() > 0 for n, p in lora.named_parameters()
+               if n.endswith("B.weight")), "algún adaptador no recibe gradiente"
+
+    n_entrenables, total = contar_parametros(lora)
+    print(f"  Parámetros entrenables: {n_entrenables:,} de {total:,} "
+          f"({100 * n_entrenables / total:.3f}%)")
+    print("  Prueba de LoRA OK")
+
+
 if __name__ == "__main__":
     print("Prueba de formas (ConvNeXt con cabeza)")
     prueba_formas()
+    print("\nPrueba de LoRA")
+    prueba_lora()
