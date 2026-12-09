@@ -1,4 +1,7 @@
+#3
 import copy
+import tempfile
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -7,8 +10,9 @@ from torchvision import transforms
 from torchvision.models import ConvNeXt_Tiny_Weights, convnext_tiny
 from torchvision.models.convnext import CNBlock
 
-from vision import N_CLASES, CatalogoDataset
+from vision import DEVICE, N_CLASES, RAIZ, CatalogoDataset, nombres_clases
 
+CARPETA_ARTEFACTOS = RAIZ / "artifacts"
 TAM_IMAGEN = 128
 MEDIA = (0.485, 0.456, 0.406)   # estadísticas de ImageNet, con las que se preentrenó ConvNeXt
 DESV = (0.229, 0.224, 0.225)
@@ -83,6 +87,46 @@ def insertar_lora(modelo, r=R_LORA, alpha=ALPHA_LORA):
     return modelo
 
 
+# checkpoints
+def construir_variante(variante, r=R_LORA, alpha=ALPHA_LORA):
+    """'cabeza': backbone congelado y cabeza nueva. 'lora': lo anterior más adaptadores."""
+    modelo = construir_modelo()
+    return insertar_lora(modelo, r, alpha) if variante == "lora" else modelo
+
+
+def pesos_entrenables(modelo):
+    return {n: p.detach().cpu().clone() for n, p in modelo.named_parameters() if p.requires_grad}
+
+
+def guardar_checkpoint(modelo, variante, ruta, entrenamiento):
+    """Guarda solo lo entrenado (cabeza y adaptadores) y lo necesario para reconstruir el resto."""
+    torch.save({
+        "variante": variante,
+        "pesos": pesos_entrenables(modelo),
+        "config": {
+            "modelo_base": "convnext_tiny",
+            "pesos_base": ConvNeXt_Tiny_Weights.IMAGENET1K_V1.name,
+            "tam_imagen": TAM_IMAGEN,
+            "media": MEDIA,
+            "desv": DESV,
+            "r": R_LORA,
+            "alpha": ALPHA_LORA,
+            "clases": nombres_clases(),
+            **entrenamiento,
+        },
+    }, ruta)
+
+
+def cargar_modelo(ruta):
+    """Reconstruye el modelo de un checkpoint: ConvNeXt base más lo entrenado, en modo evaluación."""
+    checkpoint = torch.load(ruta, map_location=DEVICE)
+    config = checkpoint["config"]
+    modelo = construir_variante(checkpoint["variante"], config["r"], config["alpha"])
+    resultado = modelo.load_state_dict(checkpoint["pesos"], strict=False)
+    assert not resultado.unexpected_keys, resultado.unexpected_keys
+    return modelo.to(DEVICE).eval()
+
+
 # pruebas
 def prueba_formas(tam_lote=4):
     """Comprueba la carga de pesos, las formas de entrada y salida y los parámetros entrenables."""
@@ -141,8 +185,30 @@ def prueba_lora(tam_lote=4):
     print("  Prueba de LoRA OK")
 
 
+def prueba_checkpoint(tam_lote=4):
+    """Comprueba que un modelo guardado y recargado da la misma salida."""
+    modelo = construir_variante("lora").to(DEVICE).eval()
+    for capa in modelo.modules():
+        if isinstance(capa, LoRALinear):
+            nn.init.normal_(capa.B.weight, std=0.02)
+
+    x = torch.randn(tam_lote, 3, TAM_IMAGEN, TAM_IMAGEN, device=DEVICE)
+    with tempfile.TemporaryDirectory() as carpeta:
+        ruta = Path(carpeta) / "prueba.pt"
+        guardar_checkpoint(modelo, "lora", ruta, {})
+        tam_kb = ruta.stat().st_size / 1024
+        recargado = cargar_modelo(ruta)
+
+    with torch.no_grad():
+        assert torch.allclose(modelo(x), recargado(x), atol=1e-5), "el checkpoint no reproduce la salida"
+    print(f"  Checkpoint de {tam_kb:,.0f} KB reproduce la salida del modelo")
+    print("  Prueba de checkpoint OK")
+
+
 if __name__ == "__main__":
     print("Prueba de formas (ConvNeXt con cabeza)")
     prueba_formas()
     print("\nPrueba de LoRA")
     prueba_lora()
+    print("\nPrueba de checkpoint")
+    prueba_checkpoint()
