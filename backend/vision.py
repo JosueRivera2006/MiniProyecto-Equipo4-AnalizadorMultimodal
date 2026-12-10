@@ -1,14 +1,4 @@
-"""Rol 2 - Clasificación de imágenes del catálogo.
-
-Contiene:
-  - CatalogoDataset: lee data/catalogo.csv, filtra por split y abre cada imagen.
-  - transformaciones(): 64x64 + augmentation (flip y rotación leve) solo en train.
-  - CNN: red convolucional pequeña con 8 salidas (una por clase).
-  - gradcam(): mapa de calor que muestra qué zonas de la imagen usó la CNN.
-  - prueba_formas(): comprueba que las formas de entrada y salida son las esperadas.
-
-Uso rápido:  python src/vision.py   (corre la prueba de formas)
-"""
+"""CNN y Grad-CAM. Ejecutá python -m backend.vision para comprobar las formas."""
 
 import json
 from pathlib import Path
@@ -30,7 +20,6 @@ N_CLASES = 8
 MEDIA = (0.5, 0.5, 0.5)
 DESV = (0.5, 0.5, 0.5)
 
-# Usa la GPU si existe (por ejemplo en Colab); si no, la CPU.
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
@@ -40,7 +29,6 @@ def nombres_clases():
         return json.load(f)["clases"]
 
 
-# 1. TRANSFORMACIONES
 def transformaciones(split):
     pasos = [transforms.Resize((TAM_IMAGEN, TAM_IMAGEN))]
     if split == "train":
@@ -53,7 +41,6 @@ def transformaciones(split):
     return transforms.Compose(pasos)
 
 
-# 2. DATASET
 class CatalogoDataset(Dataset):
     """Imágenes de un split del catálogo. Devuelve (imagen [3,64,64], etiqueta)."""
 
@@ -76,7 +63,6 @@ class CatalogoDataset(Dataset):
 
 
 def cargadores(tam_lote=64, num_workers=0):
-    """DataLoaders de train (barajado), val y test."""
     return {
         split: DataLoader(CatalogoDataset(split), batch_size=tam_lote,
                           shuffle=(split == "train"), num_workers=num_workers)
@@ -84,9 +70,7 @@ def cargadores(tam_lote=64, num_workers=0):
     }
 
 
-# 3. CNN
 def bloque(entrada, salida):
-    """conv -> batchnorm -> relu -> maxpool (divide el tamaño entre 2)."""
     return nn.Sequential(
         nn.Conv2d(entrada, salida, kernel_size=3, padding=1),
         nn.BatchNorm2d(salida),
@@ -96,22 +80,17 @@ def bloque(entrada, salida):
 
 
 class CNN(nn.Module):
-    """3x64x64 -> 32x32x32 -> 64x16x16 -> 128x8x8 -> promedio global 128 -> 8 logits.
-
-    Se usa promedio global (AdaptiveAvgPool) en vez de aplanar 128*8*8:
-    baja de ~1.1M a ~95k parámetros (menos sobreajuste con ~2,800 imágenes)
-    y hace que Grad-CAM sea fiable, porque cada canal aporta igual en toda la imagen.
-    """
+    """El promedio global reduce los parámetros del clasificador."""
 
     def __init__(self, n_clases=N_CLASES):
         super().__init__()
         self.features = nn.Sequential(
-            bloque(3, 32),     # 64 -> 32
-            bloque(32, 64),    # 32 -> 16
-            bloque(64, 128),   # 16 -> 8
+            bloque(3, 32),
+            bloque(32, 64),
+            bloque(64, 128),
         )
         self.clasificador = nn.Sequential(
-            nn.AdaptiveAvgPool2d(1),   # promedio global: 128x8x8 -> 128
+            nn.AdaptiveAvgPool2d(1),
             nn.Flatten(),
             nn.Dropout(0.3),
             nn.Linear(128, n_clases),
@@ -121,24 +100,15 @@ class CNN(nn.Module):
         return self.clasificador(self.features(x))
 
 
-# 4. GRAD-CAM
 def gradcam(modelo, imagen, clase=None):
-    """Grad-CAM sobre el último bloque convolucional (antes de su MaxPool).
+    """Calcula Grad-CAM con las activaciones previas al último MaxPool.
 
-    imagen: tensor [3,64,64] ya normalizado (como sale del Dataset).
-    clase:  clase a explicar; si es None se usa la clase predicha.
-    Devuelve (mapa [64,64] con valores 0..1, clase explicada, probabilidad).
-
-    Idea: los gradientes de la clase respecto a los mapas de activación dicen
-    cuánto importa cada canal; se promedian para obtener un peso por canal y
-    se suma cada mapa multiplicado por su peso. ReLU deja solo lo que AUMENTA
-    la puntuación de la clase.
+    Recibe una imagen normalizada [3, 64, 64]. Si clase es None, usa la
+    predicción. Devuelve el mapa [64, 64] en [0, 1], la clase y su probabilidad.
     """
     modelo.eval()
     x = imagen.unsqueeze(0).to(next(modelo.parameters()).device)
 
-    # Se recorre la red a mano para quedarse con las activaciones de 16x16:
-    # bloque 1 -> bloque 2 -> (conv, batchnorm, relu) del bloque 3 -> maxpool -> clasificador
     bloque3 = modelo.features[2]
     h = modelo.features[1](modelo.features[0](x))
     activaciones = bloque3[:3](h)               # [1,128,16,16]
@@ -166,7 +136,6 @@ def desnormalizar(imagen):
     return (imagen.cpu() * desv + media).clamp(0, 1).permute(1, 2, 0).numpy()
 
 
-# 5. PRUEBA DE FORMAS
 def prueba_formas(tam_lote=4):
     """Comprueba formas con un tensor sintético y con un lote real de cada split."""
     modelo = CNN().eval()

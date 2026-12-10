@@ -1,4 +1,3 @@
-#3
 import copy
 import tempfile
 from pathlib import Path
@@ -10,17 +9,16 @@ from torchvision import transforms
 from torchvision.models import ConvNeXt_Tiny_Weights, convnext_tiny
 from torchvision.models.convnext import CNBlock
 
-from vision import DEVICE, N_CLASES, RAIZ, CatalogoDataset, nombres_clases
+from backend.vision import DEVICE, N_CLASES, RAIZ, CatalogoDataset, nombres_clases
 
-CARPETA_ARTEFACTOS = RAIZ / "artifacts"
+CARPETA_MODELOS = RAIZ / "models"
 TAM_IMAGEN = 128
 MEDIA = (0.485, 0.456, 0.406)   # estadísticas de ImageNet, con las que se preentrenó ConvNeXt
 DESV = (0.229, 0.224, 0.225)
-R_LORA = 8          # rango de los adaptadores
+R_LORA = 8
 ALPHA_LORA = 16     # la corrección se multiplica por alpha / r
 
 
-# datos
 def transformaciones(split):
     """Mismo aumento de datos que la CNN, para que la comparación sea justa."""
     pasos = [transforms.Resize((TAM_IMAGEN, TAM_IMAGEN))]
@@ -34,7 +32,6 @@ def transformaciones(split):
 
 
 def cargadores(tam_lote=32, num_workers=0):
-    """DataLoaders de train (barajado), val y test sobre el mismo catálogo del equipo."""
     return {
         split: DataLoader(CatalogoDataset(split, transform=transformaciones(split)),
                           batch_size=tam_lote, shuffle=(split == "train"),
@@ -43,7 +40,6 @@ def cargadores(tam_lote=32, num_workers=0):
     }
 
 
-# modelo
 def construir_modelo(n_clases=N_CLASES, preentrenado=True):
     """ConvNeXt-Tiny con el backbone congelado y una cabeza nueva de n_clases."""
     pesos = ConvNeXt_Tiny_Weights.IMAGENET1K_V1 if preentrenado else None
@@ -61,7 +57,6 @@ def contar_parametros(modelo):
     return entrenables, total
 
 
-# LoRA
 class LoRALinear(nn.Module):
     """Linear congelada W más una corrección de rango bajo: W x + (alpha / r) * B(A(x))."""
 
@@ -87,7 +82,6 @@ def insertar_lora(modelo, r=R_LORA, alpha=ALPHA_LORA):
     return modelo
 
 
-# checkpoints
 def construir_variante(variante, r=R_LORA, alpha=ALPHA_LORA):
     """'cabeza': backbone congelado y cabeza nueva. 'lora': lo anterior más adaptadores."""
     modelo = construir_modelo()
@@ -127,7 +121,6 @@ def cargar_modelo(ruta):
     return modelo.to(DEVICE).eval()
 
 
-# pruebas
 def prueba_formas(tam_lote=4):
     """Comprueba la carga de pesos, las formas de entrada y salida y los parámetros entrenables."""
     modelo = construir_modelo().eval()
@@ -186,7 +179,6 @@ def prueba_lora(tam_lote=4):
 
 
 def prueba_checkpoint(tam_lote=4):
-    """Comprueba que un modelo guardado y recargado da la misma salida."""
     modelo = construir_variante("lora").to(DEVICE).eval()
     for capa in modelo.modules():
         if isinstance(capa, LoRALinear):

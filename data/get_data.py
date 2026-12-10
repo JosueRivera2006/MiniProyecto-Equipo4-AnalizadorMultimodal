@@ -1,6 +1,4 @@
-"""1) Catálogo visual (Fashion Product Images Small)
-   2) Series de ventas semanales (Olist)
-"""
+"""Prepara el catálogo visual y las series semanales de Olist."""
 
 import json
 from pathlib import Path
@@ -8,16 +6,23 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# 0. CONFIGURACIÓN
 
-SEMILLA = 42                      # misma semilla = mismos resultados siempre
-N_POR_CLASE = 500                 # imágenes por clase (~4 000 en total, ~80 MB)
+SEMILLA = 42
+N_POR_CLASE = 500
 PROP_SPLITS = (0.70, 0.15, 0.15)  # train, val, test (visión y Olist)
+SPLITS = ("train", "val", "test")
+FUENTE_FASHION = "https://www.kaggle.com/paramaggarwal/fashion-product-images-small/notebooks"
+FUENTE_OLIST = "https://www.kaggle.com/olistbr/brazilian-ecommerce"
 
-RAIZ = Path(__file__).resolve().parents[1]    
+RAIZ = Path(__file__).resolve().parents[1]
 DIR_FASHION = RAIZ / "data" / "fashion"
 DIR_OLIST = RAIZ / "data" / "olist"
 DIR_SALIDA = RAIZ / "data"
+CSV_OLIST = (
+    "olist_orders_dataset.csv",
+    "olist_order_items_dataset.csv",
+    "olist_products_dataset.csv",
+)
 
 CLASES = {
     "camisetas": ["Tshirts"],
@@ -53,10 +58,9 @@ MAPEO_CLASE_SERIE = {
 }
 
 # Una serie se considera "válida" para pronosticar si cumple ambas reglas.
-MIN_MEDIA_SEMANAL = 5.0         
-MIN_SEMANAS_CON_VENTA = 0.80  
+MIN_MEDIA_SEMANAL = 5.0
+MIN_SEMANAS_CON_VENTA = 0.80
 
-# 1. CATÁLOGO VISUAL
 def cargar_estilos():
     """Lee styles.csv. Algunas filas traen comas de más y se saltan."""
     estilos = pd.read_csv(DIR_FASHION / "styles.csv", on_bad_lines="skip")
@@ -65,15 +69,13 @@ def cargar_estilos():
 
 
 def asignar_clase(estilos):
-    """Agrega la columna 'clase' y deja solo las filas de las clases elegidas."""
     tipo_a_clase = {t: c for c, tipos in CLASES.items() for t in tipos}
     estilos = estilos.copy()
     estilos["clase"] = estilos["articleType"].map(tipo_a_clase)
     estilos = estilos.dropna(subset=["clase"])
 
-    # Solo productos cuya imagen existe de verdad.
     estilos["ruta"] = estilos["id"].apply(lambda i: f"data/fashion/images/{i}.jpg")
-    archivos = set(p.name for p in (DIR_FASHION / "images").iterdir())
+    archivos = {p.name for p in (DIR_FASHION / "images").glob("*.jpg") if p.is_file()}
     existe = estilos["id"].apply(lambda i: f"{i}.jpg" in archivos)
     faltan = int((~existe).sum())
     if faltan:
@@ -82,9 +84,9 @@ def asignar_clase(estilos):
 
 
 def split_por_grupos(df, rng):
-    """Ningún producto 'repetido' queda a la vez en train y en test."""
+    """Asigna un split por nombre de producto, con el ID como respaldo."""
     grupos = df["productDisplayName"].fillna(df["id"].astype(str))
-    nombres = grupos.unique()
+    nombres = grupos.drop_duplicates().to_numpy(copy=True)
     rng.shuffle(nombres)
 
     total = len(df)
@@ -103,6 +105,21 @@ def split_por_grupos(df, rng):
     return grupos.map(asignacion)
 
 
+def nombres_normalizados(catalogo):
+    return (catalogo["productDisplayName"].str.normalize("NFKC")
+            .str.casefold().str.replace(r"\s+", " ", regex=True).str.strip()
+            .replace("", pd.NA))
+
+
+def unificar_splits_por_nombre(catalogo):
+    """Conserva el split mayoritario de cada grupo y minimiza los cambios."""
+    for _, grupo in catalogo.groupby(nombres_normalizados(catalogo), sort=False):
+        conteos = grupo["split"].value_counts()
+        if len(conteos) > 1:
+            split = conteos.reindex(SPLITS, fill_value=0).idxmax()
+            catalogo.loc[grupo.index, "split"] = split
+
+
 def construir_catalogo():
     print("1) Catálogo visual")
     estilos = asignar_clase(cargar_estilos())
@@ -115,20 +132,25 @@ def construir_catalogo():
             df = df.sample(n=N_POR_CLASE, random_state=SEMILLA)
         else:
             print(f"  Aviso: '{clase}' solo tiene {len(df)} imágenes.")
+        if df.empty:
+            raise SystemExit(f"No hay imágenes de '{clase}'. Revisá los JPG de {FUENTE_FASHION}.")
         df = df.copy()
         df["split"] = split_por_grupos(df, rng).values
         partes.append(df)
 
-    catalogo = pd.concat(partes)
+    catalogo = pd.concat(partes, ignore_index=True)
+    unificar_splits_por_nombre(catalogo)
     orden = list(CLASES)
     catalogo["etiqueta"] = catalogo["clase"].map({c: i for i, c in enumerate(orden)})
     catalogo = catalogo[["id", "ruta", "clase", "etiqueta", "split",
                          "articleType", "gender", "baseColour", "productDisplayName"]]
     catalogo = catalogo.sort_values(["etiqueta", "id"]).reset_index(drop=True)
 
-    # Comprobación: ningún nombre de producto aparece en dos splits.
-    cruces = catalogo.groupby("productDisplayName")["split"].nunique()
-    assert (cruces <= 1).all(), "Hay productos repetidos entre splits"
+    tabla = pd.crosstab(catalogo["clase"], catalogo["split"]).reindex(
+        index=orden, columns=SPLITS, fill_value=0
+    )
+    if (tabla == 0).any().any():
+        raise SystemExit("Cada clase debe tener imágenes en los tres splits.")
 
     catalogo.to_csv(DIR_SALIDA / "catalogo.csv", index=False)
     clases_json = {
@@ -142,24 +164,21 @@ def construir_catalogo():
     with open(DIR_SALIDA / "clases.json", "w", encoding="utf-8") as f:
         json.dump(clases_json, f, ensure_ascii=False, indent=2)
 
-    tabla = pd.crosstab(catalogo["clase"], catalogo["split"]).reindex(orden)
-    tabla = tabla[["train", "val", "test"]]
     tabla["total"] = tabla.sum(axis=1)
     print("  Cobertura por clase y split:")
     print(tabla.to_string())
     return catalogo
 
-# 2. SERIES SEMANALES DE OLIST
 def ventas_por_categoria_y_semana():
-    """Une las 3 tablas y cuenta unidades por categoría de Olist y semana."""
+    """Relaciona cada unidad entregada con su categoría y semana de compra."""
     pedidos = pd.read_csv(
-        DIR_OLIST / "olist_orders_dataset.csv",
+        DIR_OLIST / CSV_OLIST[0],
         usecols=["order_id", "order_status", "order_purchase_timestamp"],
         parse_dates=["order_purchase_timestamp"],
     )
-    items = pd.read_csv(DIR_OLIST / "olist_order_items_dataset.csv",
+    items = pd.read_csv(DIR_OLIST / CSV_OLIST[1],
                         usecols=["order_id", "product_id"])
-    productos = pd.read_csv(DIR_OLIST / "olist_products_dataset.csv",
+    productos = pd.read_csv(DIR_OLIST / CSV_OLIST[2],
                             usecols=["product_id", "product_category_name"])
 
     pedidos = pedidos[pedidos["order_status"] == "delivered"]
@@ -214,7 +233,7 @@ def construir_series():
     for serie, categorias in SERIES_OLIST.items():
         unidades = (df[df["product_category_name"].isin(categorias)]
                     .groupby("semana").size()
-                    .reindex(semanas, fill_value=0))      # huecos = 0
+                    .reindex(semanas, fill_value=0))
         filas.append(pd.DataFrame({
             "semana": semanas.date,
             "categoria": serie,
@@ -267,8 +286,75 @@ def construir_series():
     return ventas
 
 
+def escribir_manifest(catalogo, ventas):
+    imagenes = [RAIZ / ruta for ruta in catalogo["ruta"]]
+    estilos = DIR_FASHION / "styles.csv"
+    fuentes_olist = [DIR_OLIST / nombre for nombre in CSV_OLIST]
+    semanas = ventas[["semana", "split"]].drop_duplicates()
+    filas = [
+        {
+            "fuente": "Fashion Product Images (Small) / Param Aggarwal",
+            "enlace": FUENTE_FASHION,
+            "licencia": "MIT",
+            "archivos_usados": "data/fashion/styles.csv; JPG enumerados en data/catalogo.csv",
+            "archivos_generados": "data/catalogo.csv; data/clases.json",
+            "semilla": SEMILLA,
+            "unidad_split": "producto",
+            "total_split": len(catalogo),
+            "filas_generadas": len(catalogo),
+            "jpg_existentes": len(imagenes),
+            "bytes_jpg": sum(ruta.stat().st_size for ruta in imagenes),
+            "bytes_csv_origen": estilos.stat().st_size,
+            "criterio_split": "Por clase; agrupado globalmente por nombre normalizado e ID único",
+        },
+        {
+            "fuente": "Brazilian E-Commerce Public Dataset by Olist",
+            "enlace": FUENTE_OLIST,
+            "licencia": "CC BY-NC-SA 4.0",
+            "archivos_usados": "; ".join(ruta.relative_to(RAIZ).as_posix() for ruta in fuentes_olist),
+            "archivos_generados": "data/ventas_semanales.csv; data/mapa_categorias.json",
+            "semilla": SEMILLA,
+            "unidad_split": "semana",
+            "total_split": len(semanas),
+            "filas_generadas": len(ventas),
+            "jpg_existentes": 0,
+            "bytes_jpg": 0,
+            "bytes_csv_origen": sum(ruta.stat().st_size for ruta in fuentes_olist),
+            "criterio_split": "Cronológico 70/15/15 con redondeo; sin muestreo aleatorio",
+        },
+    ]
+    for fila, datos in zip(filas, (catalogo, semanas)):
+        for split in SPLITS:
+            seleccion = datos[datos["split"] == split]
+            fila[f"n_{split}"] = len(seleccion)
+            fila[f"fechas_{split}"] = (
+                f"{seleccion['semana'].min()} a {seleccion['semana'].max()}"
+                if "semana" in seleccion else ""
+            )
+        fila["bytes_subconjunto"] = fila["bytes_jpg"] + fila["bytes_csv_origen"]
+    pd.DataFrame(filas).to_csv(DIR_SALIDA / "manifest.csv", index=False)
+
+
+def verificar_origen():
+    fuentes = (
+        (FUENTE_FASHION, [DIR_FASHION / "styles.csv", DIR_FASHION / "images"]),
+        (FUENTE_OLIST, [DIR_OLIST / nombre for nombre in CSV_OLIST]),
+    )
+    faltantes = []
+    for enlace, rutas in fuentes:
+        faltan = [
+            ruta.relative_to(RAIZ).as_posix() for ruta in rutas
+            if not (ruta.is_dir() if ruta == DIR_FASHION / "images" else ruta.is_file())
+        ]
+        if faltan:
+            faltantes.append(f"{', '.join(faltan)}. Descargar y extraer desde {enlace}")
+    if faltantes:
+        raise SystemExit("Faltan archivos de origen:\n" + "\n".join(faltantes))
+
+
 if __name__ == "__main__":
-    construir_catalogo()
-    construir_series()
-    print("\nListo. Archivos creados en data/: catalogo.csv, clases.json, "
-          "ventas_semanales.csv, mapa_categorias.json")
+    verificar_origen()
+    catalogo = construir_catalogo()
+    ventas = construir_series()
+    escribir_manifest(catalogo, ventas)
+    print("\nListo. Catálogo, ventas, metadatos y manifest.csv generados en data/.")

@@ -1,149 +1,26 @@
-"""
-Espacio latente y recuperación (UD8).
-
-Entrena un AE y un VAE, genera embeddings del catalogo, busca el Top-5 de
-prendas similares con distancia coseno, calcula Recall@5 y exporta t-SNE.
-
-Para probarlo, usar:  python models/latente.py --epocas N (para pruebas rapidas un numero pequeno, si no se especifica numero, por defecto son 20 epocas)
-"""
+"""Uso: python -m experiments.entrenar_latente [--epocas N]"""
 
 import argparse
 import json
 import random
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import torch
-from PIL import Image
 from torch import nn
-from torch.utils.data import DataLoader, Dataset
 
-# Rutas del repo
-RAIZ = Path(__file__).resolve().parent.parent
-DATA = RAIZ / "data"
-SALIDA = RAIZ / "artifacts" / "latente"   # pesos, índice y metricas
-FIGURAS = RAIZ / "figures"
+from backend.latente import (
+    AE, VAE, COL_CLASE, COL_ID, COL_RUTA, COL_SPLIT, DIM_LATENTE, DISPOSITIVO,
+    INDICE, K, PESOS, RAIZ, SEMILLA, TAM_IMG, cargar_catalogo, cargador, top_k,
+)
 
-# Nombres de columnas de catalogo.csv
-COL_ID, COL_RUTA, COL_CLASE, COL_SPLIT = "id", "ruta", "clase", "split"
-
-SEMILLA = 42          # la misma semilla del equipo, para reproducir cifras
-TAM_IMG = 64          # las imagenes se redimensionan a 64x64
-DIM_LATENTE = 64      # tamano del vector latente
-K = 5                 # Top-5
-DISPOSITIVO = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+RESULTADOS = RAIZ / "experiments" / "latente"
+FIGURAS = RAIZ / "experiments" / "figures"
 
 
 def fijar_semilla(s=SEMILLA):
-    """Fija todas las fuentes de azar para que las corridas se puedan repetir."""
     random.seed(s)
     np.random.seed(s)
     torch.manual_seed(s)
-
-def cargar_catalogo():
-    """Lee data/catalogo.csv y data/clases.json."""
-    catalogo = pd.read_csv(DATA / "catalogo.csv")
-    # Se verifica que cada clase tenga una sola etiqueta para no mezclar clases.
-    pares = catalogo[[COL_CLASE, "etiqueta"]].drop_duplicates()
-    repetidas = pares[COL_CLASE][pares[COL_CLASE].duplicated()].tolist()
-    assert not repetidas, f"Estas clases tienen más de una etiqueta: {repetidas}"
-    catalogo["etiqueta"] = catalogo["etiqueta"].astype(int)
-    clase_a_idx = dict(zip(pares[COL_CLASE], pares["etiqueta"].astype(int)))
-    return catalogo, clase_a_idx
-
-
-def resolver_ruta(ruta):
-    """Acepta rutas absolutas, relativas a la raíz del repo o relativas a data/."""
-    ruta = Path(ruta)
-    if ruta.is_absolute():
-        return ruta
-    return RAIZ / ruta if (RAIZ / ruta).exists() else DATA / ruta
-
-
-def imagen_a_tensor(img):
-    """PIL -> tensor 3xTAM_IMGxTAM_IMG con valores en [0, 1]."""
-    img = img.convert("RGB").resize((TAM_IMG, TAM_IMG))
-    x = np.asarray(img, dtype=np.float32) / 255.0
-    return torch.from_numpy(x).permute(2, 0, 1)    # HWC -> CHW
-
-
-class Prendas(Dataset):
-    """Devuelve (imagen, etiqueta) para cada fila del catálogo."""
-
-    def __init__(self, df):
-        self.df = df.reset_index(drop=True)
-
-    def __len__(self):
-        return len(self.df)
-
-    def __getitem__(self, i):
-        fila = self.df.iloc[i]
-        img = Image.open(resolver_ruta(fila[COL_RUTA]))
-        return imagen_a_tensor(img), int(fila["etiqueta"])
-
-
-def cargador(df, tam_lote, mezclar):
-    return DataLoader(Prendas(df), batch_size=tam_lote, shuffle=mezclar, num_workers=0)
-
-def codificador():
-    """3x64x64 -> 128x8x8 -> vector de 8192."""
-    return nn.Sequential(
-        nn.Conv2d(3, 32, 4, 2, 1), nn.ReLU(),     # 32x32x32
-        nn.Conv2d(32, 64, 4, 2, 1), nn.ReLU(),    # 64x16x16
-        nn.Conv2d(64, 128, 4, 2, 1), nn.ReLU(),   # 128x8x8
-        nn.Flatten(),
-    )
-
-
-def decodificador():
-    """Vector latente -> imagen 3x64x64 con valores en [0, 1]."""
-    return nn.Sequential(
-        nn.Linear(DIM_LATENTE, 128 * 8 * 8), nn.ReLU(),
-        nn.Unflatten(1, (128, 8, 8)),
-        nn.ConvTranspose2d(128, 64, 4, 2, 1), nn.ReLU(),   # 64x16x16
-        nn.ConvTranspose2d(64, 32, 4, 2, 1), nn.ReLU(),    # 32x32x32
-        nn.ConvTranspose2d(32, 3, 4, 2, 1), nn.Sigmoid(),  # 3x64x64
-    )
-
-
-class AE(nn.Module):
-    """Autoencoder clasico: la imagen se comprime a un vector z y se reconstruye."""
-
-    def __init__(self):
-        super().__init__()
-        self.enc = codificador()
-        self.a_latente = nn.Linear(128 * 8 * 8, DIM_LATENTE)
-        self.dec = decodificador()
-
-    def codificar(self, x):
-        return self.a_latente(self.enc(x))
-
-    def forward(self, x):
-        z = self.codificar(x)
-        return self.dec(z), z
-
-
-class VAE(nn.Module):
-    """Autoencoder variacional: el codificador produce media (mu) y log-varianza."""
-
-    def __init__(self):
-        super().__init__()
-        self.enc = codificador()
-        self.mu = nn.Linear(128 * 8 * 8, DIM_LATENTE)
-        self.logvar = nn.Linear(128 * 8 * 8, DIM_LATENTE)
-        self.dec = decodificador()
-
-    def codificar(self, x):
-        # Para buscar similares se usa la media: es determinista y estable
-        return self.mu(self.enc(x))
-
-    def forward(self, x):
-        h = self.enc(x)
-        mu, logvar = self.mu(h), self.logvar(h)
-        # Truco de reparametrización: z = mu + sigma * ruido
-        z = mu + torch.randn_like(mu) * torch.exp(0.5 * logvar)
-        return self.dec(z), mu, logvar
 
 def perdida(modelo, x, beta=1.0):
     """AE: error de reconstruccion. VAE: reconstruccion + beta * KL.
@@ -174,7 +51,7 @@ def entrenar(modelo, nombre, df_train, df_val, epocas, tam_lote, lr):
     optimizador = torch.optim.Adam(modelo.parameters(), lr=lr)
     datos_train = cargador(df_train, tam_lote, mezclar=True)
     datos_val = cargador(df_val, tam_lote, mezclar=False)
-    ruta_pesos = SALIDA / f"{nombre}.pt"
+    ruta_pesos = PESOS / f"{nombre}.pt"
     mejor, historial = float("inf"), []
 
     print(f"\nEntrenando {nombre.upper()} ({epocas} épocas, {DISPOSITIVO})")
@@ -199,7 +76,6 @@ def entrenar(modelo, nombre, df_train, df_val, epocas, tam_lote, lr):
             marca = "  <- mejor"
         print(f"  época {epoca} | train loss {p_train:.2f} | val loss {p_val:.2f}{marca}")
 
-    # Se recupera el mejor checkpoint, no el de la última época
     modelo.load_state_dict(torch.load(ruta_pesos, map_location=DISPOSITIVO))
     return historial
 
@@ -211,13 +87,6 @@ def embeddings(modelo, df, tam_lote=128):
     Z = torch.cat(Z).numpy()
     normas = np.linalg.norm(Z, axis=1, keepdims=True).clip(min=1e-8)
     return Z / normas
-
-def top_k(Z_consulta, Z_galeria, k=K):
-    """Para cada consulta, índices de las k prendas de la galeria mas parecidas (coseno)."""
-    similitud = Z_consulta @ Z_galeria.T              # coseno, porque están normalizados
-    idx = np.argsort(-similitud, axis=1)[:, :k]       # de mayor a menor similitud
-    return idx, np.take_along_axis(similitud, idx, axis=1)
-
 
 def metricas_recuperacion(idx, etq_consulta, etq_galeria):
     """Relevante = misma clase. Todas las metricas se promedian por consulta.
@@ -245,7 +114,7 @@ def exportar_tsne(Z, df, nombre, max_puntos=2000):
 
     tabla = df.iloc[muestra][[COL_ID, COL_CLASE]].copy()
     tabla["x"], tabla["y"] = xy[:, 0], xy[:, 1]
-    tabla.to_csv(SALIDA / f"tsne_{nombre}.csv", index=False)
+    tabla.to_csv(RESULTADOS / f"tsne_{nombre}.csv", index=False)
 
     plt.figure(figsize=(8, 7))
     for clase, grupo in tabla.groupby(COL_CLASE):
@@ -271,30 +140,7 @@ def exportar_errores(idx, df_consulta, df_galeria, nombre, max_casos=20):
             "top5_ids": "|".join(map(str, vecinos[COL_ID])),
             "top5_clases": "|".join(vecinos[COL_CLASE]),
         })
-    pd.DataFrame(filas).to_csv(SALIDA / f"errores_{nombre}.csv", index=False)
-
-def cargar_indice():
-    """Carga el modelo elegido y el indice de la galeria que dejo este script."""
-    with open(SALIDA / "elegido.json", encoding="utf-8") as f:
-        nombre = json.load(f)["modelo"]
-    modelo = (VAE() if nombre == "vae" else AE()).to(DISPOSITIVO)
-    modelo.load_state_dict(torch.load(SALIDA / f"{nombre}.pt", map_location=DISPOSITIVO))
-    modelo.eval()
-    Z_galeria = np.load(SALIDA / "embeddings_galeria.npy")
-    ids_galeria = pd.read_csv(SALIDA / "ids_galeria.csv")
-    return modelo, Z_galeria, ids_galeria
-
-
-@torch.no_grad()
-def buscar_similares(img_pil, modelo, Z_galeria, ids_galeria, k=K):
-    """Recibe una imagen PIL y devuelve un DataFrame con los k IDs mas parecidos."""
-    x = imagen_a_tensor(img_pil).unsqueeze(0).to(DISPOSITIVO)
-    z = modelo.codificar(x).cpu().numpy()
-    z = z / np.linalg.norm(z, axis=1, keepdims=True).clip(min=1e-8)
-    idx, sim = top_k(z, Z_galeria, k)
-    resultado = ids_galeria.iloc[idx[0]].copy()
-    resultado["similitud"] = sim[0]
-    return resultado
+    pd.DataFrame(filas).to_csv(RESULTADOS / f"errores_{nombre}.csv", index=False)
 
 def main():
     parser = argparse.ArgumentParser()
@@ -304,7 +150,9 @@ def main():
     args = parser.parse_args()
 
     fijar_semilla()
-    SALIDA.mkdir(parents=True, exist_ok=True)
+    PESOS.mkdir(parents=True, exist_ok=True)
+    INDICE.mkdir(parents=True, exist_ok=True)
+    RESULTADOS.mkdir(parents=True, exist_ok=True)
     FIGURAS.mkdir(parents=True, exist_ok=True)
 
     catalogo, _ = cargar_catalogo()
@@ -332,27 +180,25 @@ def main():
                                  "metrica": metrica, "valor": round(valor, 4)})
 
     tabla = pd.DataFrame(metricas)
-    tabla.to_csv(SALIDA / "metricas_latente.csv", index=False)
-    pd.DataFrame(historial).to_csv(SALIDA / "historial_latente.csv", index=False)
+    tabla.to_csv(RESULTADOS / "metricas_latente.csv", index=False)
+    pd.DataFrame(historial).to_csv(RESULTADOS / "historial_latente.csv", index=False)
     print("\n", tabla.pivot_table(index=["variante", "split"], columns="metrica", values="valor"))
 
     # Elegir la variante con mejor Recall@5 en VALIDACION (nunca en test)
     val = tabla[(tabla["split"] == "val") & (tabla["metrica"] == "recall@5")]
     elegido = val.sort_values("valor", ascending=False).iloc[0]["variante"]
-    with open(SALIDA / "elegido.json", "w", encoding="utf-8") as f:
+    with open(INDICE / "elegido.json", "w", encoding="utf-8") as f:
         json.dump({"modelo": elegido, "dim_latente": DIM_LATENTE, "tam_img": TAM_IMG,
                    "semilla": SEMILLA, "distancia": "coseno"}, f, indent=2)
     print(f"\nVariante elegida en validación: {elegido.upper()}")
 
-    # Indice de la galeria
-    np.save(SALIDA / "embeddings_galeria.npy", resultados[elegido]["Z_gal"])
-    df["train"][[COL_ID, COL_RUTA, COL_CLASE]].to_csv(SALIDA / "ids_galeria.csv", index=False)
+    np.save(INDICE / "embeddings_galeria.npy", resultados[elegido]["Z_gal"])
+    df["train"][[COL_ID, COL_RUTA, COL_CLASE]].to_csv(INDICE / "ids_galeria.csv", index=False)
 
-    # Figuras y casos de error
     exportar_tsne(resultados[elegido]["Z_gal"], df["train"], elegido)
     exportar_errores(resultados[elegido]["test"], df["test"], df["train"], elegido)
 
-    # Prueba de "Listo cuando": una consulta devuelve 5 IDs distintos de la galeria
+    # Comprueba que el Top-5 contiene IDs distintos.
     ejemplo = resultados[elegido]["test"][0]
     ids = df["train"].iloc[ejemplo][COL_ID].tolist()
     assert len(set(ids)) == K, "El Top-5 tiene IDs repetidos"

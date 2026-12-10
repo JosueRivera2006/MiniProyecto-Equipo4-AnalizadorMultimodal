@@ -1,10 +1,4 @@
-"""Rol 2 - Corrida corta de entrenamiento de la CNN con los datos reales.
-
-Objetivo: confirmar que la pérdida de entrenamiento baja y que el F1 macro
-de validación sube en pocas épocas (no es el entrenamiento final).
-
-Uso:  python src/entrenar_cnn.py [--epocas 5]
-"""
+"""Uso: python -m experiments.entrenar_cnn [--epocas 5]"""
 
 import argparse
 import time
@@ -13,7 +7,7 @@ import torch
 from sklearn.metrics import f1_score
 from torch import nn
 
-from vision import CNN, cargadores, prueba_formas
+from backend.vision import CNN, cargadores, prueba_formas
 
 SEMILLA = 42
 

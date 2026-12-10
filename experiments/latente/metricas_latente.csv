@@ -1,0 +1,13 @@
+modulo,variante,split,metrica,valor
+latente,ae,val,recall@5,0.0128
+latente,ae,val,precision@5,0.8943
+latente,ae,val,acierto@5,0.9767
+latente,ae,test,recall@5,0.0128
+latente,ae,test,precision@5,0.9
+latente,ae,test,acierto@5,0.9832
+latente,vae,val,recall@5,0.0126
+latente,vae,val,precision@5,0.8823
+latente,vae,val,acierto@5,0.9767
+latente,vae,test,recall@5,0.0128
+latente,vae,test,precision@5,0.8993
+latente,vae,test,acierto@5,0.9866

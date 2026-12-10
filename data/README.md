@@ -21,7 +21,7 @@ data/fashion/
 
 - Enlace: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
 - Uso: series de ventas semanales por categoría (pronóstico de demanda).
-- Descomprimir los 9 CSV en `data/olist/`. Los que usa `src/datos.py` son:
+- Descomprimir los 9 CSV en `data/olist/`. Los archivos locales son (la tabla de traducciones es de referencia):
 
 ```
 data/olist/
@@ -38,7 +38,7 @@ data/olist/
 
 ## Archivos que genera el Rol 1 (sí van en el repo)
 
-Después de correr `src/datos.py` se crean los archivos de intercambio que usan los demás roles:
+Después de correr `python data/get_data.py` desde la raíz se crean los archivos de intercambio que usan los demás roles:
 
 | Archivo | Contenido |
 |---|---|

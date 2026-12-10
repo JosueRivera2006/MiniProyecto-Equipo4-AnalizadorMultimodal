@@ -305,7 +305,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 19166,data/fashion/images/19166.jpg,camisetas,0,train,Tshirts,Men,Grey,United Colors of Benetton Men Printed Grey TShirt
 19400,data/fashion/images/19400.jpg,camisetas,0,train,Tshirts,Men,Navy Blue,ADIDAS Men Navy Blue T-shirt
 19564,data/fashion/images/19564.jpg,camisetas,0,test,Tshirts,Men,Green,United Colors of Benetton Men Green Polo Tshirt
-19581,data/fashion/images/19581.jpg,camisetas,0,val,Tshirts,Men,White,United Colors of Benetton Men Printed White Tshirt
+19581,data/fashion/images/19581.jpg,camisetas,0,train,Tshirts,Men,White,United Colors of Benetton Men Printed White Tshirt
 19612,data/fashion/images/19612.jpg,camisetas,0,train,Tshirts,Women,Blue,United Colors of Benetton Women Solid Blue Tshirt
 19614,data/fashion/images/19614.jpg,camisetas,0,train,Tshirts,Women,White,United Colors of Benetton Women White T-shirt
 19752,data/fashion/images/19752.jpg,camisetas,0,train,Tshirts,Men,Navy Blue,Levis Men Solid Navy Blue Tshirt
@@ -748,7 +748,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 16807,data/fashion/images/16807.jpg,camisas,1,train,Shirts,Men,Blue,Locomotive Men Check Blue Shirt
 16810,data/fashion/images/16810.jpg,camisas,1,val,Shirts,Men,Purple,Locomotive Men Check Purple Shirt
 17157,data/fashion/images/17157.jpg,camisas,1,val,Shirts,Men,Maroon,U.S. Polo Assn. Men Checks Maroon Shirt
-17164,data/fashion/images/17164.jpg,camisas,1,val,Shirts,Men,Blue,U.S. Polo Assn. Men Checks Blue Shirt
+17164,data/fashion/images/17164.jpg,camisas,1,train,Shirts,Men,Blue,U.S. Polo Assn. Men Checks Blue Shirt
 17165,data/fashion/images/17165.jpg,camisas,1,val,Shirts,Men,Maroon,U.S. Polo Assn. Men Maroon & White Check Shirt
 17168,data/fashion/images/17168.jpg,camisas,1,train,Shirts,Men,Mustard,U.S. Polo Assn. Men Checks Mustard Shirt
 17170,data/fashion/images/17170.jpg,camisas,1,train,Shirts,Men,Navy Blue,U.S. Polo Assn. Men Checks Navy Blue Shirt
@@ -1492,7 +1492,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 56952,data/fashion/images/56952.jpg,calzado,2,train,Heels,Women,Brown,HM Women Brown Heels
 56972,data/fashion/images/56972.jpg,calzado,2,train,Heels,Women,Black,HM Women Black Heels
 57301,data/fashion/images/57301.jpg,calzado,2,train,Heels,Women,Brown,Rocia Women Brown Heels
-57490,data/fashion/images/57490.jpg,calzado,2,val,Casual Shoes,Men,Black,Lee Cooper Men Black  Shoes
+57490,data/fashion/images/57490.jpg,calzado,2,train,Casual Shoes,Men,Black,Lee Cooper Men Black  Shoes
 57495,data/fashion/images/57495.jpg,calzado,2,train,Casual Shoes,Men,Brown,Lee Cooper Men Brown Shoes
 57498,data/fashion/images/57498.jpg,calzado,2,train,Casual Shoes,Men,Black,Lee Cooper Men Black Shoes
 57513,data/fashion/images/57513.jpg,calzado,2,val,Casual Shoes,Men,Brown,Provogue Men Brown Casual Shoes
@@ -1963,9 +1963,9 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 54655,data/fashion/images/54655.jpg,relojes,3,val,Watches,Men,Black,Fastrack Men Black Dial Watch
 54656,data/fashion/images/54656.jpg,relojes,3,val,Watches,Women,Black,Fastrack Women White Dial Watch
 54659,data/fashion/images/54659.jpg,relojes,3,test,Watches,Women,Black,Fastrack Women Red Dial Watch
-54660,data/fashion/images/54660.jpg,relojes,3,train,Watches,Women,Black,Fastrack Women White Dial  Watch
+54660,data/fashion/images/54660.jpg,relojes,3,val,Watches,Women,Black,Fastrack Women White Dial  Watch
 54661,data/fashion/images/54661.jpg,relojes,3,val,Watches,Women,Red,Fastrack Women White Dial Watch
-54662,data/fashion/images/54662.jpg,relojes,3,test,Watches,Men,Steel,Fastrack Men Black Dial  Watch
+54662,data/fashion/images/54662.jpg,relojes,3,val,Watches,Men,Steel,Fastrack Men Black Dial  Watch
 54663,data/fashion/images/54663.jpg,relojes,3,train,Watches,Men,Steel,Fastrack Men White Dial Watch
 54665,data/fashion/images/54665.jpg,relojes,3,train,Watches,Men,Black,Fastrack Men Black Dial Watch NB3001SL05
 54668,data/fashion/images/54668.jpg,relojes,3,val,Watches,Men,Black,Fastrack Men Black Dial Watch
@@ -2075,7 +2075,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 16765,data/fashion/images/16765.jpg,bolsos,4,train,Handbags,Women,Black,Spice Art Women Antique Black Potli
 16768,data/fashion/images/16768.jpg,bolsos,4,train,Handbags,Women,Black,Spice Art Women Black Handbag
 17120,data/fashion/images/17120.jpg,bolsos,4,test,Handbags,Women,Black,Lino Perros Women Classic Black Handbag
-17129,data/fashion/images/17129.jpg,bolsos,4,train,Handbags,Women,Black,Lino Perros Women Classic Black  Handbag
+17129,data/fashion/images/17129.jpg,bolsos,4,test,Handbags,Women,Black,Lino Perros Women Classic Black  Handbag
 17131,data/fashion/images/17131.jpg,bolsos,4,test,Handbags,Women,Black,Lino Perros Women Classic Black Handbag
 17133,data/fashion/images/17133.jpg,bolsos,4,train,Handbags,Women,Red,Lino Perros Women Golden Buckle Red Handbag
 17141,data/fashion/images/17141.jpg,bolsos,4,val,Handbags,Women,Brown,Lino Perros Women Flower Brown Handbag
@@ -2338,7 +2338,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 47138,data/fashion/images/47138.jpg,bolsos,4,val,Handbags,Women,White,Be For Bag Women Combo pack Tote Bags
 47139,data/fashion/images/47139.jpg,bolsos,4,val,Handbags,Women,Pink,Be For Bag Women Combo pack Tote Bags
 47142,data/fashion/images/47142.jpg,bolsos,4,train,Handbags,Women,White,Be For Bag Women White and Pink Combo pack Tote Bags
-47144,data/fashion/images/47144.jpg,bolsos,4,test,Handbags,Women,White,Be For Bag Women Combo Pack Tote Bags
+47144,data/fashion/images/47144.jpg,bolsos,4,val,Handbags,Women,White,Be For Bag Women Combo Pack Tote Bags
 47289,data/fashion/images/47289.jpg,bolsos,4,train,Handbags,Women,Red,Baggit Women Red Bag
 47292,data/fashion/images/47292.jpg,bolsos,4,train,Handbags,Women,Purple,Baggit Women Purple Handbag
 47294,data/fashion/images/47294.jpg,bolsos,4,train,Handbags,Women,Purple,Baggit Women Purple Bag
@@ -2440,7 +2440,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 53900,data/fashion/images/53900.jpg,bolsos,4,train,Handbags,Women,Brown,Kiara Women Brown Handbag
 53914,data/fashion/images/53914.jpg,bolsos,4,train,Handbags,Women,White,Kiara Women White Handbag
 53921,data/fashion/images/53921.jpg,bolsos,4,train,Handbags,Women,Brown,Kiara Women Camel Brown Handbag
-53930,data/fashion/images/53930.jpg,bolsos,4,train,Handbags,Women,Grey,KIARA Women Grey Handbag
+53930,data/fashion/images/53930.jpg,bolsos,4,test,Handbags,Women,Grey,KIARA Women Grey Handbag
 53931,data/fashion/images/53931.jpg,bolsos,4,test,Handbags,Women,Grey,Kiara Women Grey Handbag
 53941,data/fashion/images/53941.jpg,bolsos,4,test,Handbags,Women,Grey,Kiara Women Grey Handbag
 53943,data/fashion/images/53943.jpg,bolsos,4,train,Handbags,Women,Brown,Kiara Women Brown Handbag
@@ -3210,7 +3210,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 15927,data/fashion/images/15927.jpg,mochilas,6,train,Backpacks,Unisex,Red,ADIDAS Unisex ADP1810 Red Backpack
 17149,data/fashion/images/17149.jpg,mochilas,6,train,Backpacks,Unisex,Grey,United Colors of Benetton Unisex Blended Grey Backpack
 17293,data/fashion/images/17293.jpg,mochilas,6,train,Backpacks,Unisex,Red,Nike Unisex Backpack
-17983,data/fashion/images/17983.jpg,mochilas,6,test,Backpacks,Unisex,Black,U.S. Polo Assn. Unisex Laptop  Black Backpack
+17983,data/fashion/images/17983.jpg,mochilas,6,val,Backpacks,Unisex,Black,U.S. Polo Assn. Unisex Laptop  Black Backpack
 17984,data/fashion/images/17984.jpg,mochilas,6,val,Backpacks,Unisex,Black,U.S. Polo Assn. Unisex Laptop Black Backpack
 17986,data/fashion/images/17986.jpg,mochilas,6,val,Backpacks,Unisex,Black,U.S. Polo Assn. Unisex Laptop Black Backpack
 18007,data/fashion/images/18007.jpg,mochilas,6,train,Backpacks,Unisex,Black,U.S. Polo Assn. Unisex Black Backpack
@@ -3764,7 +3764,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 44040,data/fashion/images/44040.jpg,perfumes,7,test,Perfume and Body Mist,Women,Gold,Hugo Women XX Perfume
 44042,data/fashion/images/44042.jpg,perfumes,7,train,Perfume and Body Mist,Men,Grey,Hugo Men XY Perfume
 44044,data/fashion/images/44044.jpg,perfumes,7,val,Perfume and Body Mist,Men,Green,Hugo Men Limited Edition Perfume
-44045,data/fashion/images/44045.jpg,perfumes,7,test,Perfume and Body Mist,Men,Red,Hugo Men Energise Perfume
+44045,data/fashion/images/44045.jpg,perfumes,7,train,Perfume and Body Mist,Men,Red,Hugo Men Energise Perfume
 44046,data/fashion/images/44046.jpg,perfumes,7,train,Perfume and Body Mist,Men,Red,HUGO Men Energise Perfume
 44050,data/fashion/images/44050.jpg,perfumes,7,test,Perfume and Body Mist,Men,Blue,Boss Men Pure Perfume
 44051,data/fashion/images/44051.jpg,perfumes,7,test,Perfume and Body Mist,Women,Bronze,Hugo Women XX Perfume
@@ -3892,7 +3892,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 46755,data/fashion/images/46755.jpg,perfumes,7,train,Perfume and Body Mist,Women,Gold,Valentino Perfumes Women Gold 100 ml Eau de Parfum
 46758,data/fashion/images/46758.jpg,perfumes,7,val,Perfume and Body Mist,Women,Lavender,Giorgio Beverly Hills Women Perfume
 46759,data/fashion/images/46759.jpg,perfumes,7,train,Perfume and Body Mist,Women,Orange,Giorgio Beverly Hills Women So You Perfume
-46760,data/fashion/images/46760.jpg,perfumes,7,val,Perfume and Body Mist,Women,Orange,Giorgio Beverly Hills Women So You  Perfume
+46760,data/fashion/images/46760.jpg,perfumes,7,train,Perfume and Body Mist,Women,Orange,Giorgio Beverly Hills Women So You  Perfume
 46761,data/fashion/images/46761.jpg,perfumes,7,train,Perfume and Body Mist,Women,Orange,Giorgio Beverly Hills Women So You Perfume
 46762,data/fashion/images/46762.jpg,perfumes,7,test,Perfume and Body Mist,Women,Cream,Valentino Perfumes Women 30 ml Eau de Parfum
 46763,data/fashion/images/46763.jpg,perfumes,7,val,Perfume and Body Mist,Women,Cream,Valentino Perfumes Women 50 ml Eau de Parfum
@@ -3986,7 +3986,7 @@ id,ruta,clase,etiqueta,split,articleType,gender,baseColour,productDisplayName
 58946,data/fashion/images/58946.jpg,perfumes,7,train,Perfume and Body Mist,Women,Grey,Taylor of London Women Chique Perfume
 58959,data/fashion/images/58959.jpg,perfumes,7,val,Perfume and Body Mist,Women,Black,Colour Me Women Gold Perfume
 58960,data/fashion/images/58960.jpg,perfumes,7,train,Perfume and Body Mist,Men,Blue,Colour Me Men Blue Perfume
-58961,data/fashion/images/58961.jpg,perfumes,7,val,Perfume and Body Mist,Men,White,Colour Me Men White Perfume
+58961,data/fashion/images/58961.jpg,perfumes,7,train,Perfume and Body Mist,Men,White,Colour Me Men White Perfume
 58963,data/fashion/images/58963.jpg,perfumes,7,train,Perfume and Body Mist,Men,Black,Colour Me Men Black Perfume
 58964,data/fashion/images/58964.jpg,perfumes,7,val,Perfume and Body Mist,Men,Green,Colour Me Men Green Perfume
 58965,data/fashion/images/58965.jpg,perfumes,7,val,Perfume and Body Mist,Women,Blue,Colour Me Women Sky Blue Perfume

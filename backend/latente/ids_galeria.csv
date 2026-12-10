@@ -211,6 +211,7 @@ id,ruta,clase
 19153,data/fashion/images/19153.jpg,camisetas
 19166,data/fashion/images/19166.jpg,camisetas
 19400,data/fashion/images/19400.jpg,camisetas
+19581,data/fashion/images/19581.jpg,camisetas
 19612,data/fashion/images/19612.jpg,camisetas
 19614,data/fashion/images/19614.jpg,camisetas
 19752,data/fashion/images/19752.jpg,camisetas
@@ -520,6 +521,7 @@ id,ruta,clase
 16544,data/fashion/images/16544.jpg,camisas
 16797,data/fashion/images/16797.jpg,camisas
 16807,data/fashion/images/16807.jpg,camisas
+17164,data/fashion/images/17164.jpg,camisas
 17168,data/fashion/images/17168.jpg,camisas
 17170,data/fashion/images/17170.jpg,camisas
 17191,data/fashion/images/17191.jpg,camisas
@@ -1045,6 +1047,7 @@ id,ruta,clase
 56952,data/fashion/images/56952.jpg,calzado
 56972,data/fashion/images/56972.jpg,calzado
 57301,data/fashion/images/57301.jpg,calzado
+57490,data/fashion/images/57490.jpg,calzado
 57495,data/fashion/images/57495.jpg,calzado
 57498,data/fashion/images/57498.jpg,calzado
 57519,data/fashion/images/57519.jpg,calzado
@@ -1372,7 +1375,6 @@ id,ruta,clase
 53622,data/fashion/images/53622.jpg,relojes
 54631,data/fashion/images/54631.jpg,relojes
 54641,data/fashion/images/54641.jpg,relojes
-54660,data/fashion/images/54660.jpg,relojes
 54663,data/fashion/images/54663.jpg,relojes
 54665,data/fashion/images/54665.jpg,relojes
 54670,data/fashion/images/54670.jpg,relojes
@@ -1450,7 +1452,6 @@ id,ruta,clase
 16761,data/fashion/images/16761.jpg,bolsos
 16765,data/fashion/images/16765.jpg,bolsos
 16768,data/fashion/images/16768.jpg,bolsos
-17129,data/fashion/images/17129.jpg,bolsos
 17133,data/fashion/images/17133.jpg,bolsos
 18793,data/fashion/images/18793.jpg,bolsos
 19780,data/fashion/images/19780.jpg,bolsos
@@ -1709,7 +1710,6 @@ id,ruta,clase
 53900,data/fashion/images/53900.jpg,bolsos
 53914,data/fashion/images/53914.jpg,bolsos
 53921,data/fashion/images/53921.jpg,bolsos
-53930,data/fashion/images/53930.jpg,bolsos
 53943,data/fashion/images/53943.jpg,bolsos
 53999,data/fashion/images/53999.jpg,bolsos
 54033,data/fashion/images/54033.jpg,bolsos
@@ -2639,6 +2639,7 @@ id,ruta,clase
 44032,data/fashion/images/44032.jpg,perfumes
 44037,data/fashion/images/44037.jpg,perfumes
 44042,data/fashion/images/44042.jpg,perfumes
+44045,data/fashion/images/44045.jpg,perfumes
 44046,data/fashion/images/44046.jpg,perfumes
 44053,data/fashion/images/44053.jpg,perfumes
 44055,data/fashion/images/44055.jpg,perfumes
@@ -2731,6 +2732,7 @@ id,ruta,clase
 46754,data/fashion/images/46754.jpg,perfumes
 46755,data/fashion/images/46755.jpg,perfumes
 46759,data/fashion/images/46759.jpg,perfumes
+46760,data/fashion/images/46760.jpg,perfumes
 46761,data/fashion/images/46761.jpg,perfumes
 46764,data/fashion/images/46764.jpg,perfumes
 46765,data/fashion/images/46765.jpg,perfumes
@@ -2795,6 +2797,7 @@ id,ruta,clase
 58945,data/fashion/images/58945.jpg,perfumes
 58946,data/fashion/images/58946.jpg,perfumes
 58960,data/fashion/images/58960.jpg,perfumes
+58961,data/fashion/images/58961.jpg,perfumes
 58963,data/fashion/images/58963.jpg,perfumes
 58967,data/fashion/images/58967.jpg,perfumes
 58968,data/fashion/images/58968.jpg,perfumes

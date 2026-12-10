@@ -6,9 +6,16 @@ import torch
 from sklearn.metrics import accuracy_score, f1_score
 from torch import nn
 
-from transfer import (CARPETA_ARTEFACTOS, cargadores, cargar_modelo, construir_variante,
-                      contar_parametros, guardar_checkpoint, pesos_entrenables)
-from vision import DEVICE
+from backend.transfer import (
+    CARPETA_MODELOS,
+    cargadores,
+    cargar_modelo,
+    construir_variante,
+    contar_parametros,
+    guardar_checkpoint,
+    pesos_entrenables,
+)
+from backend.vision import DEVICE, RAIZ
 
 SEMILLA = 42
 VARIANTES = ("cabeza", "lora")
@@ -67,7 +74,7 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     args = parser.parse_args()
 
-    CARPETA_ARTEFACTOS.mkdir(exist_ok=True)
+    CARPETA_MODELOS.mkdir(exist_ok=True)
     datos = cargadores(tam_lote=args.lote)
     perdida_fn = nn.CrossEntropyLoss()
     filas, f1_val = [], {}
@@ -92,7 +99,7 @@ def main():
                           "mejor_epoca": mejor_epoca})
         f1_val[variante] = f1_split["val"]
 
-        ruta = CARPETA_ARTEFACTOS / f"convnext_{variante}.pt"
+        ruta = CARPETA_MODELOS / f"convnext_{variante}.pt"
         guardar_checkpoint(modelo, variante, ruta, {
             "semilla": SEMILLA, "epocas": args.epocas, "lote": args.lote,
             "lr": args.lr, "mejor_epoca": mejor_epoca,
@@ -104,7 +111,7 @@ def main():
     elegido = max(f1_val, key=f1_val.get)
     tabla = pd.DataFrame(filas)
     tabla["elegido"] = tabla["variante"] == elegido
-    tabla.to_csv(CARPETA_ARTEFACTOS / "vision_transfer.csv", index=False)
+    tabla.to_csv(RAIZ / "experiments" / "vision_transfer.csv", index=False)
 
     print("\nResultados")
     print(tabla.round(4).to_string(index=False))
