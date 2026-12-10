@@ -1,0 +1,7 @@
+{
+  "modelo": "ae",
+  "dim_latente": 64,
+  "tam_img": 64,
+  "semilla": 42,
+  "distancia": "coseno"
+}
