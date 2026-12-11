@@ -14,6 +14,7 @@ from torchvision import transforms
 RAIZ = Path(__file__).resolve().parents[1]
 RUTA_CATALOGO = RAIZ / "data" / "catalogo.csv"
 RUTA_CLASES = RAIZ / "data" / "clases.json"
+RUTA_CHECKPOINT = RAIZ / "models" / "cnn.pt"
 
 TAM_IMAGEN = 64
 N_CLASES = 8
@@ -173,6 +174,33 @@ def prueba_formas(tam_lote=4):
     n_param = sum(p.numel() for p in modelo.parameters())
     print(f"  Parámetros de la CNN: {n_param:,}")
     print("  Prueba de formas OK")
+
+
+def guardar_checkpoint(modelo, ruta=RUTA_CHECKPOINT, config=None):
+    """Guarda pesos, orden de clases y configuración de la corrida."""
+    Path(ruta).parent.mkdir(parents=True, exist_ok=True)
+    torch.save({
+        "estado": modelo.state_dict(),
+        "clases": nombres_clases(),
+        "tam_imagen": TAM_IMAGEN,
+        "config": config or {},
+    }, ruta)
+
+
+def cargar_cnn(ruta=RUTA_CHECKPOINT):
+    """Devuelve la CNN entrenada en modo evaluación."""
+    datos = torch.load(ruta, map_location=DEVICE)
+    modelo = CNN(n_clases=len(datos["clases"])).to(DEVICE)
+    modelo.load_state_dict(datos["estado"])
+    return modelo.eval()
+
+
+def predecir(modelo, imagen):
+    """Recibe una imagen PIL y devuelve un dict con clase, probabilidad y mapa Grad-CAM."""
+    x = transformaciones("test")(imagen.convert("RGB"))
+    mapa, clase, prob = gradcam(modelo, x)
+    return {"clase": nombres_clases()[clase], "etiqueta": clase,
+            "probabilidad": prob, "gradcam": mapa}
 
 
 if __name__ == "__main__":
