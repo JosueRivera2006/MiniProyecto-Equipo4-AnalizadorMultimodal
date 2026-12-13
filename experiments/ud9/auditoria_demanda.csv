@@ -1,0 +1,15 @@
+categoria,split,inicio,fin,semanas,ventanas,estado
+bolsos_accesorios,train,2017-01-16,2018-02-26,59.0,51.0,OK
+bolsos_accesorios,val,2018-03-05,2018-05-21,12.0,12.0,OK
+bolsos_accesorios,test,2018-05-28,2018-08-20,13.0,13.0,OK
+calzado,,,,,,EXCLUIDA: serie no valida segun rol 1
+maletas_mochilas,train,2017-01-16,2018-02-26,59.0,51.0,OK
+maletas_mochilas,val,2018-03-05,2018-05-21,12.0,12.0,OK
+maletas_mochilas,test,2018-05-28,2018-08-20,13.0,13.0,OK
+perfumeria,train,2017-01-16,2018-02-26,59.0,51.0,OK
+perfumeria,val,2018-03-05,2018-05-21,12.0,12.0,OK
+perfumeria,test,2018-05-28,2018-08-20,13.0,13.0,OK
+relojes,train,2017-01-16,2018-02-26,59.0,51.0,OK
+relojes,val,2018-03-05,2018-05-21,12.0,12.0,OK
+relojes,test,2018-05-28,2018-08-20,13.0,13.0,OK
+ropa,,,,,,EXCLUIDA: serie no valida segun rol 1
