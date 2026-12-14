@@ -1,6 +1,9 @@
 import argparse
 import time
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import pandas as pd
 import torch
 from sklearn.metrics import accuracy_score, f1_score
@@ -50,21 +53,45 @@ def evaluar(modelo, cargador, perdida_fn):
     return total / len(reales), exactitud, f1
 
 
+def graficar_curvas(historial):
+    """Pérdida y F1 de validación por época, una fila por variante."""
+    fig, ejes = plt.subplots(len(VARIANTES), 2, figsize=(11, 4 * len(VARIANTES)), squeeze=False)
+    for fila, variante in zip(ejes, VARIANTES):
+        h = historial[historial["variante"] == variante]
+        fila[0].plot(h["epoca"], h["train_loss"], marker="o", label="train")
+        fila[0].plot(h["epoca"], h["val_loss"], marker="o", label="validación")
+        fila[0].set(title=f"{variante}: pérdida", xlabel="Época", ylabel="Pérdida")
+        fila[1].plot(h["epoca"], h["val_acc"], marker="o", label="val accuracy")
+        fila[1].plot(h["epoca"], h["val_f1"], marker="o", label="val F1 macro")
+        fila[1].set(title=f"{variante}: métricas", xlabel="Época", ylabel="Valor")
+        for eje in fila:
+            eje.grid(alpha=0.3)
+            eje.legend()
+    fig.tight_layout()
+    ruta = RAIZ / "experiments" / "figures" / "transfer_curvas.png"
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(ruta, dpi=120)
+    plt.close(fig)
+
+
 def entrenar(modelo, datos, perdida_fn, epocas, lr):
     """Entrena solo los parámetros libres y devuelve los pesos de la mejor época en validación."""
     libres = [p for p in modelo.parameters() if p.requires_grad]
     optimizador = torch.optim.AdamW(libres, lr=lr)
 
     mejor_f1, mejor_epoca, mejores_pesos = -1.0, 0, None
+    historial = []
     for epoca in range(1, epocas + 1):
         inicio = time.time()
         p_train = una_epoca(modelo, datos["train"], perdida_fn, optimizador)
         p_val, acc, f1 = evaluar(modelo, datos["val"], perdida_fn)
         print(f"  época {epoca} | train loss {p_train:.4f} | val loss {p_val:.4f} "
               f"| val acc {acc:.3f} | val F1 macro {f1:.3f} | {time.time() - inicio:.0f}s")
+        historial.append({"epoca": epoca, "train_loss": p_train, "val_loss": p_val,
+                          "val_acc": acc, "val_f1": f1})
         if f1 > mejor_f1:
             mejor_f1, mejor_epoca, mejores_pesos = f1, epoca, pesos_entrenables(modelo)
-    return mejores_pesos, mejor_epoca
+    return mejores_pesos, mejor_epoca, historial
 
 
 def main():
@@ -77,7 +104,7 @@ def main():
     CARPETA_MODELOS.mkdir(exist_ok=True)
     datos = cargadores(tam_lote=args.lote)
     perdida_fn = nn.CrossEntropyLoss()
-    filas, f1_val = [], {}
+    filas, f1_val, historiales = [], {}, []
 
     for variante in VARIANTES:
         print(f"\nVariante: {variante} (dispositivo: {DEVICE})")
@@ -86,7 +113,9 @@ def main():
         n_entrenables, _ = contar_parametros(modelo)
         print(f"  Parámetros entrenables: {n_entrenables:,}")
 
-        mejores_pesos, mejor_epoca = entrenar(modelo, datos, perdida_fn, args.epocas, args.lr)
+        mejores_pesos, mejor_epoca, historial = entrenar(modelo, datos, perdida_fn,
+                                                         args.epocas, args.lr)
+        historiales += [{"variante": variante, **fila} for fila in historial]
         modelo.load_state_dict(mejores_pesos, strict=False)
         print(f"  Mejor época según validación: {mejor_epoca}")
 
@@ -107,6 +136,12 @@ def main():
         _, _, f1_recargado = evaluar(cargar_modelo(ruta), datos["test"], perdida_fn)
         print(f"  Checkpoint guardado en {ruta.name}: F1 macro test {f1_split['test']:.4f} "
               f"-> recargado {f1_recargado:.4f}")
+
+    historial = pd.DataFrame(historiales)
+    carpeta = RAIZ / "experiments" / "transfer"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    historial.to_csv(carpeta / "historial_transfer.csv", index=False)
+    graficar_curvas(historial)
 
     elegido = max(f1_val, key=f1_val.get)
     tabla = pd.DataFrame(filas)
