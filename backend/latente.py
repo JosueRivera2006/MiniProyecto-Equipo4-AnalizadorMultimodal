@@ -21,6 +21,8 @@ SEMILLA = 42
 TAM_IMG = 64
 DIM_LATENTE = 64
 K = 5
+N_CLASES = 8          # clases del catalogo (clases.json)
+DIM_RUIDO = 100       # tamano del ruido de entrada del generador de la cGAN
 DISPOSITIVO = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
@@ -124,6 +126,41 @@ class VAE(nn.Module):
         # Truco de reparametrización: z = mu + sigma * ruido
         z = mu + torch.randn_like(mu) * torch.exp(0.5 * logvar)
         return self.dec(z), mu, logvar
+
+class Generador(nn.Module):
+    """cGAN: ruido + clase -> imagen 3x64x64 de esa clase."""
+
+    def __init__(self):
+        super().__init__()
+        self.emb = nn.Embedding(N_CLASES, DIM_RUIDO)      # la clase se vuelve un vector
+        self.red = nn.Sequential(
+            nn.Linear(DIM_RUIDO * 2, 128 * 8 * 8), nn.ReLU(),
+            nn.Unflatten(1, (128, 8, 8)),
+            nn.ConvTranspose2d(128, 64, 4, 2, 1), nn.BatchNorm2d(64), nn.ReLU(),
+            nn.ConvTranspose2d(64, 32, 4, 2, 1), nn.BatchNorm2d(32), nn.ReLU(),
+            nn.ConvTranspose2d(32, 3, 4, 2, 1), nn.Sigmoid(),
+        )
+
+    def forward(self, ruido, etiquetas):
+        return self.red(torch.cat([ruido, self.emb(etiquetas)], dim=1))
+
+
+class Discriminador(nn.Module):
+    """cGAN: (imagen, clase) -> logit de 'real' o 'falsa'."""
+
+    def __init__(self):
+        super().__init__()
+        self.emb = nn.Embedding(N_CLASES, TAM_IMG * TAM_IMG)   # la clase entra como un canal extra
+        self.red = nn.Sequential(
+            nn.Conv2d(4, 32, 4, 2, 1), nn.LeakyReLU(0.2),
+            nn.Conv2d(32, 64, 4, 2, 1), nn.BatchNorm2d(64), nn.LeakyReLU(0.2),
+            nn.Conv2d(64, 128, 4, 2, 1), nn.BatchNorm2d(128), nn.LeakyReLU(0.2),
+            nn.Flatten(), nn.Linear(128 * 8 * 8, 1),
+        )
+
+    def forward(self, x, etiquetas):
+        mapa = self.emb(etiquetas).view(-1, 1, TAM_IMG, TAM_IMG)
+        return self.red(torch.cat([x, mapa], dim=1))
 
 def top_k(Z_consulta, Z_galeria, k=K):
     """Para cada consulta, índices de las k prendas de la galeria mas parecidas (coseno)."""

@@ -11,6 +11,7 @@ from torch import nn
 from backend.latente import (
     AE, VAE, COL_CLASE, COL_ID, COL_RUTA, COL_SPLIT, DIM_LATENTE, DISPOSITIVO,
     INDICE, K, PESOS, RAIZ, SEMILLA, TAM_IMG, cargar_catalogo, cargador, top_k,
+    DIM_RUIDO, N_CLASES, Generador, Discriminador, Prendas
 )
 
 RESULTADOS = RAIZ / "experiments" / "latente"
@@ -142,6 +143,132 @@ def exportar_errores(idx, df_consulta, df_galeria, nombre, max_casos=20):
         })
     pd.DataFrame(filas).to_csv(RESULTADOS / f"errores_{nombre}.csv", index=False)
 
+def entrenar_cgan(df_train, epocas, tam_lote, lr=2e-4):
+    """Entrena la cGAN con train y guarda el generador en models/latente/."""
+    G, D = Generador().to(DISPOSITIVO), Discriminador().to(DISPOSITIVO)
+    opt_g = torch.optim.Adam(G.parameters(), lr=lr, betas=(0.5, 0.999))
+    opt_d = torch.optim.Adam(D.parameters(), lr=lr, betas=(0.5, 0.999))
+    bce = nn.BCEWithLogitsLoss()
+    datos = cargador(df_train, tam_lote, mezclar=True)
+    historial = []
+
+    print(f"\nEntrenando cGAN ({epocas} épocas, {DISPOSITIVO})")
+    for epoca in range(1, epocas + 1):
+        tot_d = tot_g = n = 0
+        for x, y in datos:
+            x, y = x.to(DISPOSITIVO), y.to(DISPOSITIVO)
+            b = len(x)
+            reales = torch.ones(b, 1, device=DISPOSITIVO)
+            falsos = torch.zeros(b, 1, device=DISPOSITIVO)
+            falsas = G(torch.randn(b, DIM_RUIDO, device=DISPOSITIVO), y)
+
+            opt_d.zero_grad()                      # 1) el discriminador aprende a distinguir
+            p_d = bce(D(x, y), reales) + bce(D(falsas.detach(), y), falsos)
+            p_d.backward()
+            opt_d.step()
+
+            opt_g.zero_grad()                      # 2) el generador intenta engañarlo
+            p_g = bce(D(falsas, y), reales)
+            p_g.backward()
+            opt_g.step()
+
+            tot_d += p_d.item() * b
+            tot_g += p_g.item() * b
+            n += b
+        historial.append({"epoca": epoca, "d_loss": tot_d / n, "g_loss": tot_g / n})
+        print(f"  época {epoca} | D loss {tot_d / n:.3f} | G loss {tot_g / n:.3f}")
+
+    torch.save(G.state_dict(), PESOS / "cgan_generador.pt")
+    return G, historial
+
+
+@torch.no_grad()
+def guardar_cuadricula(G, nombres_clases, ruta, n_por_clase=8):
+    """Figura para el informe: una fila de muestras generadas por cada clase."""
+    import matplotlib.pyplot as plt
+    G.eval()
+    y = torch.arange(N_CLASES).repeat_interleave(n_por_clase).to(DISPOSITIVO)
+    imgs = G(torch.randn(len(y), DIM_RUIDO, device=DISPOSITIVO), y).cpu()
+
+    fig, ejes = plt.subplots(N_CLASES, n_por_clase, figsize=(n_por_clase, N_CLASES))
+    for i, ax in enumerate(ejes.flat):
+        ax.imshow(imgs[i].permute(1, 2, 0).numpy())
+        ax.axis("off")
+        if i % n_por_clase == 0:
+            ax.set_title(nombres_clases[i // n_por_clase], fontsize=7, loc="left")
+    plt.tight_layout()
+    plt.savefig(ruta, dpi=150)
+    plt.close()
+
+
+@torch.no_grad()
+def mse_reconstruccion(modelo, df, tam_lote=128):
+    """Error cuadratico medio por pixel al reconstruir las imagenes (AE o VAE)."""
+    modelo.eval()
+    total, n = 0.0, 0
+    for x, _ in cargador(df, tam_lote, mezclar=False):
+        x = x.to(DISPOSITIVO)
+        recon = modelo.dec(modelo.codificar(x))     # determinista: AE usa z, VAE usa mu
+        total += nn.functional.mse_loss(recon, x, reduction="sum").item()
+        n += x.numel()
+    return total / n
+
+
+@torch.no_grad()
+def acierto_cgan(G, modelo, Z_galeria, etq_galeria, n_por_clase=100):
+    """Calidad de la cGAN: se codifican las imágenes generadas con el AE/VAE elegido,
+    se busca su Top-5 en la galería y se mide qué fracción es de la clase pedida."""
+    G.eval()
+    y = torch.arange(N_CLASES).repeat_interleave(n_por_clase).to(DISPOSITIVO)
+    imgs = G(torch.randn(len(y), DIM_RUIDO, device=DISPOSITIVO), y)
+    z = modelo.codificar(imgs).cpu().numpy()
+    z = z / np.linalg.norm(z, axis=1, keepdims=True).clip(min=1e-8)
+    idx, _ = top_k(z, Z_galeria)
+    return float((etq_galeria[idx] == y.cpu().numpy()[:, None]).mean())
+
+@torch.no_grad()
+def guardar_reconstrucciones(modelo, df, nombre, ruta, n=8):
+    """Originales (arriba) y reconstruidas (abajo), repartidas por todo el split."""
+    import matplotlib.pyplot as plt
+    modelo.eval()
+    ds = Prendas(df.iloc[np.linspace(0, len(df) - 1, n).astype(int)])
+    x = torch.stack([ds[i][0] for i in range(n)]).to(DISPOSITIVO)
+    recon = modelo.dec(modelo.codificar(x)).cpu()
+    x = x.cpu()
+
+    fig, ejes = plt.subplots(2, n, figsize=(n * 1.2, 2.8))
+    for j in range(n):
+        for fila, img in enumerate((x[j], recon[j])):
+            ejes[fila, j].imshow(img.permute(1, 2, 0).numpy())
+            ejes[fila, j].axis("off")
+    ejes[0, 0].set_title("original", fontsize=7, loc="left")
+    ejes[1, 0].set_title("reconstruida", fontsize=7, loc="left")
+    fig.suptitle(f"Reconstrucciones ({nombre.upper()})", fontsize=9)
+    plt.tight_layout()
+    plt.savefig(ruta, dpi=150)
+    plt.close()
+
+
+def graficar_perdidas(historial, hist_cgan, ruta):
+    """AE/VAE (train y val) a la izquierda, cGAN (D y G) a la derecha."""
+    import matplotlib.pyplot as plt
+    h, g = pd.DataFrame(historial), pd.DataFrame(hist_cgan)
+    fig, ejes = plt.subplots(1, 2, figsize=(11, 4))
+    for nombre, grupo in h.groupby("modelo"):
+        ejes[0].plot(grupo["epoca"], grupo["train_loss"], label=f"{nombre.upper()} train")
+        ejes[0].plot(grupo["epoca"], grupo["val_loss"], "--", label=f"{nombre.upper()} val")
+    ejes[0].set_yscale("log")        # el VAE suma KL, así que su escala difiere de la del AE
+    ejes[0].set(title="AE / VAE", xlabel="época", ylabel="pérdida")
+    ejes[0].legend()
+    ejes[1].plot(g["epoca"], g["d_loss"], label="Discriminador")
+    ejes[1].plot(g["epoca"], g["g_loss"], label="Generador")
+    ejes[1].set(title="cGAN", xlabel="época", ylabel="pérdida")
+    ejes[1].legend()
+    plt.tight_layout()
+    plt.savefig(ruta, dpi=150)
+    plt.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--epocas", type=int, default=20)
@@ -161,7 +288,7 @@ def main():
 
     # La galeria es siempre train, las consultas son val (para elegir) y test (resultado final)
     etq_gal = df["train"]["etiqueta"].to_numpy()
-    historial, metricas, resultados = [], [], {}
+    historial, metricas, resultados, modelos = [], [], {}, {}
 
     for nombre, Modelo in [("ae", AE), ("vae", VAE)]:
         fijar_semilla()   # misma inicializacion de partida para ambos
@@ -170,6 +297,12 @@ def main():
 
         Z_gal = embeddings(modelo, df["train"])
         resultados[nombre] = {"Z_gal": Z_gal}
+
+        modelos[nombre] = modelo
+        metricas.append({"modulo": "latente", "variante": nombre, "split": "test",
+                         "metrica": "mse_recon",
+                         "valor": round(mse_reconstruccion(modelo, df["test"]), 5)})
+        
         for split in ["val", "test"]:
             Z_q = embeddings(modelo, df[split])
             idx, _ = top_k(Z_q, Z_gal)
@@ -192,10 +325,28 @@ def main():
                    "semilla": SEMILLA, "distancia": "coseno"}, f, indent=2)
     print(f"\nVariante elegida en validación: {elegido.upper()}")
 
+    # cGAN: entrenamiento, figura de muestras y calidad
+    nombres = catalogo.drop_duplicates("etiqueta").sort_values("etiqueta")[COL_CLASE].tolist()
+    assert len(nombres) == N_CLASES, f"N_CLASES={N_CLASES} pero el catálogo tiene {len(nombres)} clases"
+    G, hist_cgan = entrenar_cgan(df["train"], args.epocas, args.lote)
+    guardar_cuadricula(G, nombres, FIGURAS / "cgan_muestras.png")
+    acierto = acierto_cgan(G, modelos[elegido], resultados[elegido]["Z_gal"], etq_gal)
+    tabla = pd.concat([tabla, pd.DataFrame([{
+        "modulo": "latente", "variante": "cgan", "split": "generado",
+        "metrica": "acierto_top5_generadas", "valor": round(acierto, 4)}])], ignore_index=True)
+    tabla.to_csv(RESULTADOS / "metricas_latente.csv", index=False)
+    print(f"cGAN | acierto Top-5 de imágenes generadas: {acierto:.3f}")
+    # Primeras reconstrucciones y curvas de perdida
+    for nombre in ["ae", "vae"]:
+        guardar_reconstrucciones(modelos[nombre], df["test"], nombre, FIGURAS / f"recon_{nombre}.png")
+    pd.DataFrame(hist_cgan).to_csv(RESULTADOS / "historial_cgan.csv", index=False)
+    graficar_perdidas(historial, hist_cgan, FIGURAS / "curvas_perdida.png")
+
     np.save(INDICE / "embeddings_galeria.npy", resultados[elegido]["Z_gal"])
     df["train"][[COL_ID, COL_RUTA, COL_CLASE]].to_csv(INDICE / "ids_galeria.csv", index=False)
 
-    exportar_tsne(resultados[elegido]["Z_gal"], df["train"], elegido)
+    for nombre in ["ae", "vae"]:
+        exportar_tsne(resultados[nombre]["Z_gal"], df["train"], nombre)
     exportar_errores(resultados[elegido]["test"], df["test"], df["train"], elegido)
 
     # Comprueba que el Top-5 contiene IDs distintos.
