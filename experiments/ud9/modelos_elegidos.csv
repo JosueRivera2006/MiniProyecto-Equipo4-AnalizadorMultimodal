@@ -1,0 +1,5 @@
+categoria,modelo,rmse_val,checkpoint
+bolsos_accesorios,RNN,6.993929817790462,models/ud9/cat_000_rnn.pt
+maletas_mochilas,LSTM,2.3422784523942144,models/ud9/cat_001_lstm.pt
+perfumeria,RNN,10.213627827098657,models/ud9/cat_002_rnn.pt
+relojes,GRU,51.01051806367346,models/ud9/cat_003_gru.pt
