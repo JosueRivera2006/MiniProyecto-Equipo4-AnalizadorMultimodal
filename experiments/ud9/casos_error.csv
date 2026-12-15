@@ -1,0 +1,5 @@
+categoria,modelo,semana,real,pronostico,error_absoluto,error_porcentual,tipo
+bolsos_accesorios,RNN,2018-07-30,44,25.85051,18.14949,41.24884090909091,subestimación
+maletas_mochilas,LSTM,2018-08-06,24,12.879892,11.120108,46.333783333333336,subestimación
+perfumeria,RNN,2018-07-30,70,43.382713,26.617286999999997,38.02469571428571,subestimación
+relojes,GRU,2018-07-30,157,100.556305,56.443695000000005,35.95139808917198,subestimación

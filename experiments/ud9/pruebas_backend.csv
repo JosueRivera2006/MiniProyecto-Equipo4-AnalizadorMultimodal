@@ -1,0 +1,10 @@
+clase,serie,disponible,modelo,semana_futura,pronostico,estado
+camisetas,ropa,False,,,,OK
+camisas,ropa,False,,,,OK
+calzado,calzado,False,,,,OK
+relojes,relojes,True,GRU,2018-08-27,85.19371795654297,OK
+bolsos,bolsos_accesorios,True,RNN,2018-08-27,24.816394805908203,OK
+gafas_sol,bolsos_accesorios,True,RNN,2018-08-27,24.816394805908203,OK
+mochilas,maletas_mochilas,True,LSTM,2018-08-27,12.946540832519531,OK
+perfumes,perfumeria,True,RNN,2018-08-27,43.06199645996094,OK
+clase_no_existente,,False,,,,OK
