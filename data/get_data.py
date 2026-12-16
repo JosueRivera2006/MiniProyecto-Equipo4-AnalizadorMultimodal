@@ -240,14 +240,13 @@ def construir_series():
             "unidades": unidades.values,
             "split": split_semana.values,
         }))
-        media = float(unidades.mean())
-        con_venta = float((unidades > 0).mean())
+        entrenamiento = unidades[split_semana == "train"]
         resumen[serie] = {
             "categorias_olist": categorias,
-            "media_semanal": round(media, 2),
-            "proporcion_semanas_con_venta": round(con_venta, 3),
-            "serie_valida": bool(media >= MIN_MEDIA_SEMANAL
-                                 and con_venta >= MIN_SEMANAS_CON_VENTA),
+            "media_semanal": round(float(unidades.mean()), 2),
+            "proporcion_semanas_con_venta": round(float((unidades > 0).mean()), 3),
+            "serie_valida": bool(entrenamiento.mean() >= MIN_MEDIA_SEMANAL
+                                 and (entrenamiento > 0).mean() >= MIN_SEMANAS_CON_VENTA),
         }
 
     ventas = pd.concat(filas, ignore_index=True)

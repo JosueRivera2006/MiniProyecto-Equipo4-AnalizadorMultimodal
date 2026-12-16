@@ -1,0 +1,192 @@
+unidad,variante,categoria,split,metrica,valor,fuente
+UD6,cnn,,val,accuracy,0.8116666666666666,experiments/vision_cnn.csv
+UD6,cnn,,val,f1_macro,0.8072691902804336,experiments/vision_cnn.csv
+UD6,cnn,,test,accuracy,0.8070469798657718,experiments/vision_cnn.csv
+UD6,cnn,,test,f1_macro,0.8030668127971546,experiments/vision_cnn.csv
+UD6,cnn,,corrida,parametros_entrenables,94728.0,experiments/vision_cnn.csv
+UD6,cnn,,corrida,segundos_por_epoca,26.953381458918255,experiments/vision_cnn.csv
+UD6,cnn,,corrida,mejor_epoca,10.0,experiments/vision_cnn.csv
+UD6,cnn,,corrida,parametros_entrenables_pct,100.0,experiments/vision_cnn.csv + backend/vision.py
+UD7,cabeza,,val,accuracy,0.975,experiments/vision_transfer.csv
+UD7,cabeza,,val,f1_macro,0.9748660955512456,experiments/vision_transfer.csv
+UD7,cabeza,,test,accuracy,0.9781879194630873,experiments/vision_transfer.csv
+UD7,cabeza,,test,f1_macro,0.9781899063935006,experiments/vision_transfer.csv
+UD7,cabeza,,corrida,parametros_entrenables,6152.0,experiments/vision_transfer.csv
+UD7,cabeza,,corrida,mejor_epoca,5.0,experiments/vision_transfer.csv
+UD7,cabeza,,corrida,parametros_entrenables_pct,0.022108596621610938,experiments/vision_transfer.csv + backend/transfer.py
+UD7,lora,,val,accuracy,0.9883333333333333,experiments/vision_transfer.csv
+UD7,lora,,val,f1_macro,0.9883635252604795,experiments/vision_transfer.csv
+UD7,lora,,test,accuracy,0.9916107382550335,experiments/vision_transfer.csv
+UD7,lora,,test,f1_macro,0.9916643509984415,experiments/vision_transfer.csv
+UD7,lora,,corrida,parametros_entrenables,536072.0,experiments/vision_transfer.csv
+UD7,lora,,corrida,mejor_epoca,3.0,experiments/vision_transfer.csv
+UD7,lora,,corrida,parametros_entrenables_pct,1.8904930844048216,experiments/vision_transfer.csv + backend/transfer.py
+UD7,full (comparación),,val,accuracy,0.9866666666666667,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,val,f1_macro,0.9865712639987085,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,test,accuracy,0.988255033557047,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,test,f1_macro,0.9883205615835591,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,corrida,parametros_entrenables,27826280.0,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,corrida,parametros_entrenables_pct,100.0,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,corrida,segundos_por_epoca,109.13623654999901,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,corrida,mejor_epoca,2.0,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,corrida,epocas,2.0,experiments/comparacion_vision/full.csv
+UD7,full (comparación),,corrida,lote,32.0,experiments/comparacion_vision/full.csv
+UD7,lora (comparación),,val,accuracy,0.9816666666666667,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,val,f1_macro,0.981638407709584,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,test,accuracy,0.9798657718120806,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,test,f1_macro,0.9798517708272275,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,corrida,parametros_entrenables,536072.0,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,corrida,parametros_entrenables_pct,1.8904930844048216,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,corrida,segundos_por_epoca,115.47540795000168,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,corrida,mejor_epoca,2.0,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,corrida,epocas,2.0,experiments/comparacion_vision/lora.csv
+UD7,lora (comparación),,corrida,lote,32.0,experiments/comparacion_vision/lora.csv
+UD7,cabeza (comparación),,val,accuracy,0.9533333333333334,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,val,f1_macro,0.9527927212358273,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,test,accuracy,0.9681208053691275,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,test,f1_macro,0.968176449426776,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,corrida,parametros_entrenables,6152.0,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,corrida,parametros_entrenables_pct,0.022108596621610938,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,corrida,segundos_por_epoca,33.0198322499964,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,corrida,mejor_epoca,2.0,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,corrida,epocas,2.0,experiments/comparacion_vision/cabeza.csv
+UD7,cabeza (comparación),,corrida,lote,32.0,experiments/comparacion_vision/cabeza.csv
+UD7,cnn (comparación),,val,accuracy,0.6766666666666666,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,val,f1_macro,0.6531329068441585,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,test,accuracy,0.6694630872483222,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,test,f1_macro,0.6529858251284464,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,corrida,parametros_entrenables,94728.0,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,corrida,parametros_entrenables_pct,100.0,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,corrida,segundos_por_epoca,5.225994050000736,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,corrida,mejor_epoca,2.0,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,corrida,epocas,2.0,experiments/comparacion_vision/cnn.csv
+UD7,cnn (comparación),,corrida,lote,32.0,experiments/comparacion_vision/cnn.csv
+UD7,gradual,,val,accuracy,0.9783333333333334,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,val,f1_macro,0.9782655430506006,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,test,accuracy,0.9848993288590604,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,test,f1_macro,0.9849614518364518,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,corrida,parametros_entrenables,26294024.0,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,corrida,parametros_entrenables_pct,94.49349320139092,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,corrida,segundos_por_epoca,48.35832196666646,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,corrida,mejor_epoca,3.0,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,corrida,epocas,3.0,experiments/comparacion_vision/gradual.csv
+UD7,gradual,,corrida,lote,32.0,experiments/comparacion_vision/gradual.csv
+UD7,cabeza (checkpoint),,corrida,mejor_epoca,6.0,models/convnext_cabeza.pt
+UD7,cabeza (checkpoint),,val,accuracy,0.9733333333333334,models/convnext_cabeza.pt + data/catalogo.csv + experiments/entrenar_transfer.py::evaluar
+UD7,cabeza (checkpoint),,val,f1_macro,0.9732116689357884,models/convnext_cabeza.pt + data/catalogo.csv + experiments/entrenar_transfer.py::evaluar
+UD7,cabeza (checkpoint),,test,accuracy,0.9815436241610739,models/convnext_cabeza.pt + data/catalogo.csv + experiments/entrenar_transfer.py::evaluar
+UD7,cabeza (checkpoint),,test,f1_macro,0.9816185383426852,models/convnext_cabeza.pt + data/catalogo.csv + experiments/entrenar_transfer.py::evaluar
+UD7,lora (checkpoint),,corrida,mejor_epoca,7.0,models/convnext_lora.pt
+UD7,lora (checkpoint),,val,accuracy,0.9866666666666667,models/convnext_lora.pt + data/catalogo.csv + experiments/entrenar_transfer.py::evaluar
+UD7,lora (checkpoint),,val,f1_macro,0.986670106639147,models/convnext_lora.pt + data/catalogo.csv + experiments/entrenar_transfer.py::evaluar
+UD7,lora (checkpoint),,test,accuracy,0.9916107382550335,models/convnext_lora.pt + data/catalogo.csv + experiments/entrenar_transfer.py::evaluar
+UD7,lora (checkpoint),,test,f1_macro,0.9916658517366064,models/convnext_lora.pt + data/catalogo.csv + experiments/entrenar_transfer.py::evaluar
+UD8,ae,,test,mse_recon,0.00863,experiments/latente/metricas_latente.csv
+UD8,ae,,val,recall@5,0.0128,experiments/latente/metricas_latente.csv
+UD8,ae,,val,precision@5,0.894,experiments/latente/metricas_latente.csv
+UD8,ae,,val,acierto@5,0.9817,experiments/latente/metricas_latente.csv
+UD8,ae,,test,recall@5,0.0128,experiments/latente/metricas_latente.csv
+UD8,ae,,test,precision@5,0.8997,experiments/latente/metricas_latente.csv
+UD8,ae,,test,acierto@5,0.9732,experiments/latente/metricas_latente.csv
+UD8,vae,,test,mse_recon,0.01039,experiments/latente/metricas_latente.csv
+UD8,vae,,val,recall@5,0.0126,experiments/latente/metricas_latente.csv
+UD8,vae,,val,precision@5,0.88,experiments/latente/metricas_latente.csv
+UD8,vae,,val,acierto@5,0.975,experiments/latente/metricas_latente.csv
+UD8,vae,,test,recall@5,0.0127,experiments/latente/metricas_latente.csv
+UD8,vae,,test,precision@5,0.8899,experiments/latente/metricas_latente.csv
+UD8,vae,,test,acierto@5,0.9799,experiments/latente/metricas_latente.csv
+UD8,cgan,,generado,acierto_top5_generadas,0.936,experiments/latente/metricas_latente.csv
+UD8,ae (checkpoint),,val,recall@5,0.01275656339335318,models/latente/ae.pt + data/catalogo.csv + backend/latente/embeddings_galeria.npy
+UD8,ae (checkpoint),,val,precision@5,0.8940000000000001,models/latente/ae.pt + data/catalogo.csv + backend/latente/embeddings_galeria.npy
+UD8,ae (checkpoint),,val,acierto@5,0.9816666666666667,models/latente/ae.pt + data/catalogo.csv + backend/latente/embeddings_galeria.npy
+UD8,ae (checkpoint),,test,recall@5,0.012836366320048222,models/latente/ae.pt + data/catalogo.csv + backend/latente/embeddings_galeria.npy
+UD8,ae (checkpoint),,test,precision@5,0.8996644295302014,models/latente/ae.pt + data/catalogo.csv + backend/latente/embeddings_galeria.npy
+UD8,ae (checkpoint),,test,acierto@5,0.9731543624161074,models/latente/ae.pt + data/catalogo.csv + backend/latente/embeddings_galeria.npy
+UD8,ae (checkpoint),,test,mse_recon,0.0086342363016184,models/latente/ae.pt + data/catalogo.csv
+UD8,vae (checkpoint),,val,recall@5,0.012551539519284548,models/latente/vae.pt + data/catalogo.csv + experiments/consolidar_ablacion.py::evaluar_recuperacion
+UD8,vae (checkpoint),,val,precision@5,0.8796666666666666,models/latente/vae.pt + data/catalogo.csv + experiments/consolidar_ablacion.py::evaluar_recuperacion
+UD8,vae (checkpoint),,val,acierto@5,0.975,models/latente/vae.pt + data/catalogo.csv + experiments/consolidar_ablacion.py::evaluar_recuperacion
+UD8,vae (checkpoint),,test,recall@5,0.012711354974468802,models/latente/vae.pt + data/catalogo.csv + experiments/consolidar_ablacion.py::evaluar_recuperacion
+UD8,vae (checkpoint),,test,precision@5,0.8909395973154363,models/latente/vae.pt + data/catalogo.csv + experiments/consolidar_ablacion.py::evaluar_recuperacion
+UD8,vae (checkpoint),,test,acierto@5,0.9815436241610739,models/latente/vae.pt + data/catalogo.csv + experiments/consolidar_ablacion.py::evaluar_recuperacion
+UD8,vae (checkpoint),,test,mse_recon,0.01039183499829081,models/latente/vae.pt + data/catalogo.csv
+UD9,GRU,bolsos_accesorios,test,RMSE,9.444992658499656,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,bolsos_accesorios,test,MAPE_pct,47.362201217749664,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,bolsos_accesorios,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,bolsos_accesorios,test,RMSE,9.749810907336135,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,bolsos_accesorios,test,MAPE_pct,50.18438403882433,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,bolsos_accesorios,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,bolsos_accesorios,test,RMSE,8.901629123718974,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,bolsos_accesorios,test,MAPE_pct,42.925556791283384,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,bolsos_accesorios,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,maletas_mochilas,test,RMSE,5.728421460297378,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,maletas_mochilas,test,MAPE_pct,64.01796506873468,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,maletas_mochilas,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,maletas_mochilas,test,RMSE,5.740444007036919,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,maletas_mochilas,test,MAPE_pct,62.63757539985655,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,maletas_mochilas,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,maletas_mochilas,test,RMSE,6.320722453752128,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,maletas_mochilas,test,MAPE_pct,75.4984436200765,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,maletas_mochilas,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,perfumeria,test,RMSE,14.320314290210261,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,perfumeria,test,MAPE_pct,27.508060617955728,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,perfumeria,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,perfumeria,test,RMSE,14.451814626260147,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,perfumeria,test,MAPE_pct,28.381765395997675,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,perfumeria,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,perfumeria,test,RMSE,14.49071009401334,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,perfumeria,test,MAPE_pct,29.261682775986543,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,perfumeria,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,relojes,test,RMSE,28.41125245029048,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,relojes,test,MAPE_pct,19.89708775974095,experiments/ud9/ablacion_ud9.csv
+UD9,GRU,relojes,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,relojes,test,RMSE,29.66393524827292,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,relojes,test,MAPE_pct,22.229074910388285,experiments/ud9/ablacion_ud9.csv
+UD9,LSTM,relojes,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,relojes,test,RMSE,27.911611406323292,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,relojes,test,MAPE_pct,20.97351576438185,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,relojes,test,Cobertura_MAPE_pct,100.0,experiments/ud9/ablacion_ud9.csv
+UD9,RNN,bolsos_accesorios,val,RMSE,6.993929817790462,experiments/ud9/metricas_demanda.csv
+UD9,RNN,bolsos_accesorios,val,MAPE_pct,29.714082721185125,experiments/ud9/metricas_demanda.csv
+UD9,RNN,bolsos_accesorios,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,bolsos_accesorios,val,RMSE,7.3121471651142045,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,bolsos_accesorios,val,MAPE_pct,29.764658926240894,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,bolsos_accesorios,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,GRU,bolsos_accesorios,val,RMSE,7.293188239850425,experiments/ud9/metricas_demanda.csv
+UD9,GRU,bolsos_accesorios,val,MAPE_pct,29.312564386016142,experiments/ud9/metricas_demanda.csv
+UD9,GRU,bolsos_accesorios,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,RNN,maletas_mochilas,val,RMSE,2.606016659477765,experiments/ud9/metricas_demanda.csv
+UD9,RNN,maletas_mochilas,val,MAPE_pct,18.27383468283812,experiments/ud9/metricas_demanda.csv
+UD9,RNN,maletas_mochilas,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,maletas_mochilas,val,RMSE,2.3422784523942144,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,maletas_mochilas,val,MAPE_pct,16.854615870132807,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,maletas_mochilas,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,GRU,maletas_mochilas,val,RMSE,2.3744490694007103,experiments/ud9/metricas_demanda.csv
+UD9,GRU,maletas_mochilas,val,MAPE_pct,17.118371291516883,experiments/ud9/metricas_demanda.csv
+UD9,GRU,maletas_mochilas,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,RNN,perfumeria,val,RMSE,10.213627827098657,experiments/ud9/metricas_demanda.csv
+UD9,RNN,perfumeria,val,MAPE_pct,23.25689800353184,experiments/ud9/metricas_demanda.csv
+UD9,RNN,perfumeria,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,perfumeria,val,RMSE,10.321972350726115,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,perfumeria,val,MAPE_pct,22.54161897697383,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,perfumeria,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,GRU,perfumeria,val,RMSE,10.391995129445514,experiments/ud9/metricas_demanda.csv
+UD9,GRU,perfumeria,val,MAPE_pct,22.779050135771083,experiments/ud9/metricas_demanda.csv
+UD9,GRU,perfumeria,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,RNN,relojes,val,RMSE,55.336476244360064,experiments/ud9/metricas_demanda.csv
+UD9,RNN,relojes,val,MAPE_pct,28.590259220887354,experiments/ud9/metricas_demanda.csv
+UD9,RNN,relojes,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,relojes,val,RMSE,58.02280452457852,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,relojes,val,MAPE_pct,27.70737670133104,experiments/ud9/metricas_demanda.csv
+UD9,LSTM,relojes,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,GRU,relojes,val,RMSE,51.01051806367346,experiments/ud9/metricas_demanda.csv
+UD9,GRU,relojes,val,MAPE_pct,26.131422600183683,experiments/ud9/metricas_demanda.csv
+UD9,GRU,relojes,val,Cobertura_MAPE_pct,100.0,experiments/ud9/metricas_demanda.csv
+UD9,Persistencia,bolsos_accesorios,test,RMSE,9.38083151964686,experiments/ud9/comparacion_persistencia.csv
+UD9,Persistencia,bolsos_accesorios,test,MAPE_pct,40.88859687756123,experiments/ud9/comparacion_persistencia.csv
+UD9,Persistencia,maletas_mochilas,test,RMSE,4.7636443708895495,experiments/ud9/comparacion_persistencia.csv
+UD9,Persistencia,maletas_mochilas,test,MAPE_pct,50.137618791464945,experiments/ud9/comparacion_persistencia.csv
+UD9,Persistencia,perfumeria,test,RMSE,13.702891328811988,experiments/ud9/comparacion_persistencia.csv
+UD9,Persistencia,perfumeria,test,MAPE_pct,28.057207393244788,experiments/ud9/comparacion_persistencia.csv
+UD9,Persistencia,relojes,test,RMSE,30.890625911929483,experiments/ud9/comparacion_persistencia.csv
+UD9,Persistencia,relojes,test,MAPE_pct,26.167487248114806,experiments/ud9/comparacion_persistencia.csv

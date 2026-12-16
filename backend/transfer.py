@@ -82,9 +82,24 @@ def insertar_lora(modelo, r=R_LORA, alpha=ALPHA_LORA):
     return modelo
 
 
-def construir_variante(variante, r=R_LORA, alpha=ALPHA_LORA):
-    """'cabeza': backbone congelado y cabeza nueva. 'lora': lo anterior más adaptadores."""
-    modelo = construir_modelo()
+def descongelar(modelo, etapa):
+    """Etapas acumulativas de ConvNeXt-Tiny: cabeza, último bloque y dos últimos grupos."""
+    if etapa not in (1, 2, 3):
+        raise ValueError("Etapa de descongelación desconocida")
+    modelo.requires_grad_(False)
+    modelo.classifier[2].requires_grad_(True)
+    if etapa >= 2:
+        modelo.features[-1].requires_grad_(True)
+    if etapa == 3:
+        modelo.features[-3:].requires_grad_(True)
+
+
+def construir_variante(variante, r=R_LORA, alpha=ALPHA_LORA, *, preentrenado=True):
+    if variante not in ("cabeza", "lora", "full", "gradual"):
+        raise ValueError(f"Variante desconocida: {variante}")
+    modelo = construir_modelo(preentrenado=preentrenado)
+    if variante == "full":
+        return modelo.requires_grad_(True)
     return insertar_lora(modelo, r, alpha) if variante == "lora" else modelo
 
 
@@ -93,7 +108,7 @@ def pesos_entrenables(modelo):
 
 
 def guardar_checkpoint(modelo, variante, ruta, entrenamiento):
-    """Guarda solo lo entrenado (cabeza y adaptadores) y lo necesario para reconstruir el resto."""
+    """Guarda los parámetros entrenados y la configuración de la base."""
     torch.save({
         "variante": variante,
         "pesos": pesos_entrenables(modelo),
@@ -113,11 +128,16 @@ def guardar_checkpoint(modelo, variante, ruta, entrenamiento):
 
 def cargar_modelo(ruta):
     """Reconstruye el modelo de un checkpoint: ConvNeXt base más lo entrenado, en modo evaluación."""
-    checkpoint = torch.load(ruta, map_location=DEVICE)
+    checkpoint = torch.load(ruta, map_location="cpu", weights_only=True)
     config = checkpoint["config"]
-    modelo = construir_variante(checkpoint["variante"], config["r"], config["alpha"])
-    resultado = modelo.load_state_dict(checkpoint["pesos"], strict=False)
-    assert not resultado.unexpected_keys, resultado.unexpected_keys
+    variante = checkpoint["variante"]
+    modelo = construir_variante(variante, config["r"], config["alpha"], preentrenado=variante != "full")
+    if variante == "gradual":
+        descongelar(modelo, config["etapa"])
+    esperados = {n for n, p in modelo.named_parameters() if p.requires_grad}
+    if set(checkpoint["pesos"]) != esperados:
+        raise ValueError(f"Pesos incompletos o incompatibles para {variante}")
+    modelo.load_state_dict(checkpoint["pesos"], strict=variante == "full")
     return modelo.to(DEVICE).eval()
 
 

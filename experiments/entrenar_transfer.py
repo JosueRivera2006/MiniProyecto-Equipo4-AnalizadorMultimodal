@@ -15,6 +15,7 @@ from backend.transfer import (
     cargar_modelo,
     construir_variante,
     contar_parametros,
+    descongelar,
     guardar_checkpoint,
     pesos_entrenables,
 )
@@ -39,7 +40,7 @@ def una_epoca(modelo, cargador, perdida_fn, optimizador):
 
 
 @torch.no_grad()
-def evaluar(modelo, cargador, perdida_fn):
+def evaluar(modelo, cargador, perdida_fn, *, predicciones=None):
     modelo.eval()
     total, reales, predichas = 0.0, [], []
     for imgs, etiquetas in cargador:
@@ -50,6 +51,8 @@ def evaluar(modelo, cargador, perdida_fn):
         predichas += salida.argmax(1).tolist()
     exactitud = accuracy_score(reales, predichas)
     f1 = f1_score(reales, predichas, average="macro")
+    if predicciones is not None:
+        predicciones.extend(predichas)
     return total / len(reales), exactitud, f1
 
 
@@ -74,23 +77,34 @@ def graficar_curvas(historial):
     plt.close(fig)
 
 
-def entrenar(modelo, datos, perdida_fn, epocas, lr):
+def entrenar(modelo, datos, perdida_fn, epocas, lr, *, guardar_estado=pesos_entrenables, gradual=False):
     """Entrena solo los parámetros libres y devuelve los pesos de la mejor época en validación."""
+    if gradual:
+        descongelar(modelo, 1)
     libres = [p for p in modelo.parameters() if p.requires_grad]
     optimizador = torch.optim.AdamW(libres, lr=lr)
 
     mejor_f1, mejor_epoca, mejores_pesos = -1.0, 0, None
     historial = []
     for epoca in range(1, epocas + 1):
-        inicio = time.time()
+        if gradual and epoca in (2, 3):
+            anteriores = {id(p) for p in libres}
+            descongelar(modelo, epoca)
+            nuevos = [p for p in modelo.parameters() if p.requires_grad and id(p) not in anteriores]
+            optimizador.add_param_group({"params": nuevos, "lr": lr / 20})
+            libres = libres + nuevos
+        inicio = time.perf_counter()
         p_train = una_epoca(modelo, datos["train"], perdida_fn, optimizador)
         p_val, acc, f1 = evaluar(modelo, datos["val"], perdida_fn)
+        segundos = time.perf_counter() - inicio
         print(f"  época {epoca} | train loss {p_train:.4f} | val loss {p_val:.4f} "
-              f"| val acc {acc:.3f} | val F1 macro {f1:.3f} | {time.time() - inicio:.0f}s")
+              f"| val acc {acc:.3f} | val F1 macro {f1:.3f} | {segundos:.1f}s", flush=True)
         historial.append({"epoca": epoca, "train_loss": p_train, "val_loss": p_val,
-                          "val_acc": acc, "val_f1": f1})
+                          "val_acc": acc, "val_f1": f1, "segundos": segundos})
+        if gradual:
+            historial[-1].update(etapa=min(epoca, 3), parametros_entrenables=contar_parametros(modelo)[0])
         if f1 > mejor_f1:
-            mejor_f1, mejor_epoca, mejores_pesos = f1, epoca, pesos_entrenables(modelo)
+            mejor_f1, mejor_epoca, mejores_pesos = f1, epoca, guardar_estado(modelo)
     return mejores_pesos, mejor_epoca, historial
 
 
@@ -110,7 +124,7 @@ def main():
         print(f"\nVariante: {variante} (dispositivo: {DEVICE})")
         torch.manual_seed(SEMILLA)
         modelo = construir_variante(variante).to(DEVICE)
-        n_entrenables, _ = contar_parametros(modelo)
+        n_entrenables, total = contar_parametros(modelo)
         print(f"  Parámetros entrenables: {n_entrenables:,}")
 
         mejores_pesos, mejor_epoca, historial = entrenar(modelo, datos, perdida_fn,
@@ -125,6 +139,8 @@ def main():
             f1_split[split] = f1
             filas.append({"variante": variante, "split": split, "accuracy": acc,
                           "f1_macro": f1, "parametros_entrenables": n_entrenables,
+                          "parametros_entrenables_pct": 100 * n_entrenables / total,
+                          "segundos_por_epoca": sum(h["segundos"] for h in historial) / len(historial),
                           "mejor_epoca": mejor_epoca})
         f1_val[variante] = f1_split["val"]
 
