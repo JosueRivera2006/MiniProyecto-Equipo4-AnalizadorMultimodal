@@ -1,0 +1,3 @@
+variante,split,accuracy,f1_macro,parametros_entrenables,parametros_totales,parametros_entrenables_pct,segundos_por_epoca,n,semilla,epocas,lote,lr,mejor_epoca,optimizador,dispositivo,hilos
+cabeza,val,0.9533333333333334,0.9527927212358273,6152,27826280,0.022108596621610938,33.0198322499964,600,42,2,32,0.001,2,AdamW,cpu,10
+cabeza,test,0.9681208053691275,0.968176449426776,6152,27826280,0.022108596621610938,33.0198322499964,596,42,2,32,0.001,2,AdamW,cpu,10

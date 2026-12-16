@@ -1,0 +1,3 @@
+variante,split,accuracy,f1_macro,parametros_entrenables,parametros_totales,parametros_entrenables_pct,segundos_por_epoca,n,semilla,epocas,lote,lr,mejor_epoca,optimizador,dispositivo,hilos
+cnn,val,0.6766666666666666,0.6531329068441585,94728,94728,100.0,5.225994050000736,600,42,2,32,0.001,2,AdamW,cpu,10
+cnn,test,0.6694630872483222,0.6529858251284464,94728,94728,100.0,5.225994050000736,596,42,2,32,0.001,2,AdamW,cpu,10
